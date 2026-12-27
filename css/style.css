@@ -115,6 +115,32 @@ a { color: inherit; text-decoration: none; }
 }
 .btn-outline-dark:hover { border-color: var(--color-red); color: var(--color-red); }
 
+/* ---------- Secondary "handwritten" button: Reenie Beanie text with a
+   rough, hand-drawn underline (thin, slightly imperfect stroke with a
+   little pen-overshoot flourish at the start). For use on dark/near-black
+   backgrounds, as an alternative to the solid pill button. ---------- */
+.btn-handwritten {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  font-family: var(--font-accent);
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--color-white);
+  padding-bottom: 12px;
+}
+.btn-handwritten .underline { width: 100%; margin-top: 2px; }
+.btn-handwritten .underline path {
+  fill: none;
+  stroke: var(--color-red-bright);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-handwritten:hover { color: var(--color-grey-on-dark); }
+.btn-handwritten:hover .underline path { stroke: var(--color-red); }
+
 /* ---------- Announcement bar (links straight to Original Music) ---------- */
 .announce-bar {
   background: var(--color-red);

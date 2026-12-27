@@ -158,6 +158,15 @@ should follow these without needing to be told again.
 - Cainan is considering recording cover versions of some setlist songs
   and wants to eventually display them on the song list page somehow.
   Nothing built yet, revisit once he has footage/audio to work with.
+- New reusable secondary button style: `.btn-handwritten` (in style.css,
+  alongside the other button classes). Text set in Reenie Beanie with a
+  thin, hand-drawn SVG underline (a gently wavy stroke with a little
+  pen-overshoot flourish at the start) instead of the solid red pill.
+  Designed for dark/near-black backgrounds. Currently used once, for the
+  "Get In Touch" button on song-list.html's closing CTA band; the
+  identical CTA band on full-song-list.html still uses the regular solid
+  `.btn-solid` pill (not changed, wasn't asked). Fine to reuse
+  `.btn-handwritten` elsewhere later if Cainan likes the look.
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.
