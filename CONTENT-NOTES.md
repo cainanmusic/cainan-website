@@ -174,10 +174,27 @@ should follow these without needing to be told again.
   page). The search box was restyled as a dark rounded pill with a
   magnifying-glass icon (referencing the LSKD site), placeholder text
   "Search Songs...". The live song count and "Back to Song List" link
-  were kept, just recoloured for the dark background. The closing "Get
-  In Touch" button here stays the regular solid `.btn-solid` pill
-  (Cainan's call, to keep it distinct from song-list.html's handwritten
-  one for now).
+  were kept, just recoloured for the dark background. Its closing CTA
+  was later simplified (same day) from a heading + paragraph + button
+  into one line: "Get In Touch to discuss your setlist.", with "Get In
+  Touch" as a `.btn-handwritten.btn-handwritten-accent` link (red,
+  rather than the usual white) and the rest of the sentence in plain
+  white body text. See the `.btn-handwritten` note below for the
+  shared underline fix.
+- `.btn-handwritten` underline fix (2026-12-27): the squiggle SVG had no
+  explicit width/height attributes, so browsers fell back to the default
+  replaced-element intrinsic size (300x150) when sizing the flex column,
+  stretching the button much wider than the actual text and making the
+  underline overhang a long way past "Get In Touch" on both sides.
+  Switched the component from a flex column to position:relative +
+  inline-block with the underline absolutely positioned beneath the
+  text, so the box (and the underline) now hug the text's real width,
+  leaving only the small hand-drawn overshoot flourish at the start.
+  This is the standard now for every button in this style, present and
+  future. Also added a `.btn-handwritten-accent` modifier (red text
+  instead of white, sized relative to its surrounding text in em) for
+  using the style inline within a sentence, as on full-song-list.html's
+  CTA above.
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.
