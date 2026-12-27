@@ -18,8 +18,15 @@ should follow these without needing to be told again.
   cascades everywhere.
 - Use "Private Functions" consistently (not "Functions + Events" or
   "Functions" as the old site mixed).
-- Fonts: Anybody (headings), Figtree (body/buttons), Reenie Beanie (accent/
-  handwritten lines). All free Google Fonts.
+- Fonts: Figtree italic, weight 900, all-caps (all headings: h1/h2/h3/
+  .heading), Figtree regular weights (body copy/buttons), Reenie Beanie
+  (accent/handwritten lines). All free Google Fonts. Anybody was the
+  original heading font but Cainan didn't like it (2026-12-27) and it's
+  been dropped from the site entirely (removed from the Google Fonts
+  @import too) in favour of Figtree italic 900 for headings, matching
+  the body font family for a more unified look. Both are set via the
+  --font-heading / --font-body CSS variables, so any future heading
+  font change is a one-line swap in style.css.
 - Design direction (as of 2026-12-27): blending freshman.tv (full-bleed dark
   cinematic hero, huge bold wordmark, bracketed handwritten tagline, minimal
   chrome, dotted section separators) with outline.global (dark theme, bold

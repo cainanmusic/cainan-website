@@ -9,7 +9,7 @@
    See CONTENT-NOTES.md for standing content rules (no dashes, etc).
    =========================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Anybody:wght@400;700;800&family=Figtree:ital,wght@0,400;0,600;0,700;1,800&family=Reenie+Beanie&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,700;1,800;1,900&family=Reenie+Beanie&display=swap');
 
 :root {
   /* Brand colours */
@@ -24,7 +24,7 @@
   --color-grey-on-dark: #A9A6A3;
 
   /* Fonts */
-  --font-heading: 'Anybody', sans-serif;      /* wide/condensed display heading, caps */
+  --font-heading: 'Figtree', sans-serif;       /* italic 900 caps display heading */
   --font-body: 'Figtree', sans-serif;          /* body copy + buttons */
   --font-accent: 'Reenie Beanie', cursive;     /* handwritten accent line */
 
@@ -46,16 +46,17 @@ body {
 
 h1, h2, h3, .heading {
   font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   line-height: 0.95;
   margin: 0 0 0.5em;
-  font-stretch: condensed;
 }
 
-h1 { font-size: clamp(2.8rem, 8vw, 6rem); font-weight: 800; }
-h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; }
-h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+h1 { font-size: clamp(2.8rem, 8vw, 6rem); }
+h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+h3 { font-size: 1.15rem; letter-spacing: 0.02em; }
 
 p { margin: 0 0 1em; }
 a { color: inherit; text-decoration: none; }
