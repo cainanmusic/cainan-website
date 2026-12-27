@@ -109,19 +109,29 @@ should follow these without needing to be told again.
 - song-list.html built. Structure: page header (plain dark, no photo),
   "Popular Picks" section with four highlight cards (Aisle, Friday Night,
   Chilled Sunday, First Dance songs, pulled from the old Squarespace
-  /songlist page), then the full A-Z list (295 songs, pulled from the old
-  /by-song-name page) in a 3-column layout with a live client-side search/
-  filter box (vanilla JS, no backend) that filters by song or artist as
-  you type, then a closing CTA back to the contact page. When migrating
-  the list, fixed several typos from the old site where an artist name
-  was spelled correctly elsewhere in the same list but wrong in one spot:
-  Ed Sheeran ("Ed Sheran" on Collide), Niall Horan ("Nial Horan" on Paper
-  Houses), Britney Spears ("Brittany Spears"), Christina Perri
-  ("Christina Perry" on Jar Of Hearts), The Weeknd ("The Weekend", two
-  spots), Death Cab for Cutie ("Death Cab Cuties"), plus a few clear
-  word-level typos (Wreckage, not "Wreakage"; Just Like Heaven, not "Just
-  Live Heaven"; Love In Slow Motion, not "Love In Slow Montion"). Worth a
-  skim by Cainan since this is his real repertoire data.
+  /songlist page), then a "Full Song List" section that is just a short
+  intro and a button through to full-song-list.html (a separate page,
+  mirroring the old site's "View Full Song List A-Z" link to /by-song-
+  name), then a closing CTA back to the contact page. Every song pair
+  everywhere on the site (highlight cards and the full list) displays as
+  "Title | Artist" using a .song-sep span between the two.
+- full-song-list.html built as its own page (not in main nav/footer, only
+  reachable via the button on song-list.html, matching how the old site
+  only linked to /by-song-name from a button, not the nav). Has its own
+  page header, a "Back to Song List" link, then the full A-Z list (295
+  songs, pulled from the old /by-song-name page) in a 3-column layout with
+  a live client-side search/filter box (vanilla JS, no backend) that
+  filters by song or artist as you type, then the same closing "Don't See
+  Your Song?" CTA as song-list.html. When migrating the list, fixed
+  several typos from the old site where an artist name was spelled
+  correctly elsewhere in the same list but wrong in one spot: Ed Sheeran
+  ("Ed Sheran" on Collide), Niall Horan ("Nial Horan" on Paper Houses),
+  Britney Spears ("Brittany Spears"), Christina Perri ("Christina Perry"
+  on Jar Of Hearts), The Weeknd ("The Weekend", two spots), Death Cab for
+  Cutie ("Death Cab Cuties"), plus a few clear word-level typos (Wreckage,
+  not "Wreakage"; Just Like Heaven, not "Just Live Heaven"; Love In Slow
+  Motion, not "Love In Slow Montion"). Worth a skim by Cainan since this
+  is his real repertoire data.
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.
