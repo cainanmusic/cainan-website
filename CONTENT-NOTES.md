@@ -215,7 +215,89 @@ should follow these without needing to be told again.
   pushed to the far edge). Drops back to a single centred stacked
   column under 700px. full-song-list.html's CTA is unaffected (different
   markup, the one-line sentence version).
-- Pages still to build: weddings.html, events.html, original-music.html,
-  gigs.html. All are already linked from nav/footer so will 404 until
-  built. Gigs is the natural home for public performances (markets, fetes,
-  pub gigs) if any content doesn't end up folded into events.html instead.
+- Pages still to build: weddings.html, original-music.html, gigs.html.
+  All are already linked from nav/footer so will 404 until built. Gigs is
+  the natural home for public performances (markets, fetes, pub gigs) if
+  any content doesn't end up folded into events.html instead.
+- **Pricing years: use next calendar year, not the current one.** Cainan
+  explicitly asked (2026-12-28) for all package/pricing references to say
+  "2027" instead of "2026", and for this to apply to all future content
+  too, not just events.html. Treat this as a standing rule: when quoting a
+  package price, use the year ahead of today's date (i.e. check the date
+  and bump it each January), not whatever year it currently is.
+- events.html built (2026-12-27/28): completely new page, redesigned from
+  scratch per the "Events" rename. Full content/layout history:
+  - Uses the same `.song-list-main` / `.song-hero` continuous dark
+    gradient treatment as the Song List pages (not Contact's lighter
+    `.page-header`), reusing those classes as-is rather than renaming
+    them, even though they're now used across 3 pages.
+  - Layout takes inspiration from outline.global's agency/academy/talent
+    pages (per Cainan's request): hero, an event-types section (photo +
+    dashed list), a photo gallery, a "performance videos" section, a
+    3-tier pricing section (`.package-grid`, middle "3 Hour Set" card
+    highlighted red with a "Most Popular" badge, same trick as Academy's
+    middle stat tile), an FAQ accordion with a rotating +/x toggle
+    (`<details>`/`<summary>`, no JS needed for the toggle itself), and a
+    closing CTA using the existing `.btn-handwritten` button.
+  - The old Squarespace /events page's "3 Hour Set" package Inclusions
+    text was actually wedding content (aisle song, signing the registry),
+    almost certainly a template-reuse bug on the old site. Not copied
+    over; rewritten as generic function content instead ("a mix of
+    background and upbeat songs to suit the night").
+  - The old site's embedded "Check your date" form and its 7-photo
+    carousel/2 YouTube videos were not rebuilt as-is: the form would
+    duplicate the existing Contact page form, so every CTA on this page
+    just links to contact.html instead. The photo/video content was
+    later supplanted by Cainan's own `events-images` folder (see below).
+  - Photos: Cainan supplied 11 real event photos (camera originals,
+    13-21MB each) in a local `events-images` folder. 7 were selected for
+    variety (Swishcon26 conference stage, an intimate bar gig with
+    string lights, a daytime rooftop set, an outdoor marquee function, a
+    moody red-lit close-up, a wide conference-crowd shot, and a stage
+    shot with his name on the screen), resized to a 1600px long edge and
+    compressed to ~100-220KB JPEGs, saved under `images/events/` with
+    descriptive keyword-rich filenames (e.g.
+    `cainan-corporate-conference-stage-performance.jpg`) and matching alt
+    text for SEO. The page's og:image/twitter:image uses the strongest of
+    these (the Swishcon26 stage portrait) instead of the homepage's
+    corporate-event photo. A 9th photo (`DSC06951`, a private function
+    shot, dressed smart against an exposed brick wall) was added later
+    (2026-12-28) as `cainan-private-function-live-music-gold-coast.jpg`,
+    bringing the gallery to 8 photos total. 3 of the originally-supplied
+    photos are still in the local `events-images` folder, unused, in
+    case Cainan wants to swap any in later.
+  - Gallery layout: final decision is the Bento Box option (2026-12-28),
+    an explicit, hand-placed CSS Grid (`.gallery-grid`, 6 columns x 4
+    rows of 160px, each `.gallery-item` given a `.t1`-`.t8` class with
+    exact `grid-column`/`grid-row` spans), gapless at exactly 8 photos.
+    This was chosen over 3 other options that were built and
+    screenshotted for comparison: Clean Even Grid (uniform tiles),
+    Featured + Grid (two hero tiles + a strip), and Masonry Columns
+    (CSS `columns`, native aspect ratios, but can leave a trailing gap
+    at odd photo counts). If the photo count ever changes again, the
+    `.t1`-`.t8` grid areas need to be re-planned by hand to stay gapless
+    (they don't auto-reflow); re-use the same approach (explicit
+    grid-column/grid-row spans summing to exactly fill every row of the
+    grid) rather than switching back to `grid-auto-flow: dense`, which
+    is what caused the original dead-space complaint. No captions/text
+    overlays on the photos, Cainan explicitly didn't want them.
+  - Gallery lightbox: click (or Enter/Space) any gallery photo to open a
+    full-screen, full-colour lightbox with prev/next arrows, a counter
+    ("3 / 8"), Escape to close, arrow-key navigation, and click-outside
+    to close. Vanilla JS, no library, consistent with the rest of the
+    site. Hover-to-colour on the grid thumbnails themselves (grayscale to
+    full colour) reuses the same pattern as the homepage service cards.
+  - Performance videos section ("See Me In Action"): 3 placeholder
+    slots (diagonal-stripe placeholder, same visual language as
+    `.media-placeholder` elsewhere) in a horizontal 16:9 aspect ratio
+    (confirmed final, 2026-12-28, since Cainan is filming the covers on
+    a camera, not vertically on a phone). Swap each `.video-placeholder`
+    for a real `<video>`/embed once footage is supplied; keep the 16:9
+    box unless he switches to filming vertically later.
+  - Pricing: 3 packages, 2 Hour Set ($550), 3 Hour Set ($750, "Most
+    Popular"), Full Event up to 5 hours ($1,100). See the pricing-year
+    rule above for which year to quote.
+  - events.html is considered feature-complete and was pushed live
+    2026-12-28 (hero, event types, 8-photo bento gallery with lightbox,
+    3 video placeholders, 3 pricing packages, 7-question FAQ, closing
+    CTA).
