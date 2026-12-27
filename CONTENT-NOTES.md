@@ -8,7 +8,14 @@ should follow these without needing to be told again.
   words (e.g. "well-known") are fine, this is only about dash punctuation
   used as a pause.
 - **No yellow (#FFB20F) on the website.** Yellow is social-media-only, per the
-  brand book. Site palette is red (#A30000), black, white, and greys only.
+  brand book. Site palette is red, black, white, and greys only.
+- **Brand book red values:** primary red `#A30000` (`--color-red` in
+  style.css) for all main uses (buttons, links, accents, red announcement
+  bar). Hover/secondary red `#7A0000` (`--color-red-bright`) for button
+  hovers, link hovers, and anywhere else a secondary shade is needed. Both
+  are CSS variables, never hardcode a hex red in markup, if the brand book
+  changes either value, update the variable once in style.css and it
+  cascades everywhere.
 - Use "Private Functions" consistently (not "Functions + Events" or
   "Functions" as the old site mixed).
 - Fonts: Anybody (headings), Figtree (body/buttons), Reenie Beanie (accent/
@@ -83,6 +90,38 @@ should follow these without needing to be told again.
   access key, with a different hidden "subject" field so enquiries from
   this page are distinguishable in the inbox from the homepage's quick
   form. Same Event type dropdown as the homepage form.
+- contact.html page header now uses a real black-and-white photo
+  background (images/contact/cainan-live-acoustic-performance-black-white
+  .jpg, a live on-stage shot) instead of plain black, with a dark gradient
+  overlay for text legibility. A separate 1200x630 crop of the same photo
+  (...-social.jpg) is used for the page's own og:image/twitter:image
+  social-preview tags, replacing the homepage photo that was there before.
+- Form field alignment fix (applies sitewide to .enquiry-form): added
+  width: 100% to inputs/selects/textareas (grid items don't reliably
+  stretch to fill their column for native form controls across browsers)
+  plus a custom dropdown arrow since native <select> styling was removed
+  via appearance: none for consistent sizing with text inputs.
+- Brand book red values confirmed: primary #A30000 stays the same, hover/
+  secondary red changed from an earlier placeholder #D4342E to the brand
+  book's #7A0000. Both are CSS variables (--color-red, --color-red-bright)
+  so this was a single-line change that cascades everywhere (buttons,
+  link hovers, accent text, footer).
+- song-list.html built. Structure: page header (plain dark, no photo),
+  "Popular Picks" section with four highlight cards (Aisle, Friday Night,
+  Chilled Sunday, First Dance songs, pulled from the old Squarespace
+  /songlist page), then the full A-Z list (295 songs, pulled from the old
+  /by-song-name page) in a 3-column layout with a live client-side search/
+  filter box (vanilla JS, no backend) that filters by song or artist as
+  you type, then a closing CTA back to the contact page. When migrating
+  the list, fixed several typos from the old site where an artist name
+  was spelled correctly elsewhere in the same list but wrong in one spot:
+  Ed Sheeran ("Ed Sheran" on Collide), Niall Horan ("Nial Horan" on Paper
+  Houses), Britney Spears ("Brittany Spears"), Christina Perri
+  ("Christina Perry" on Jar Of Hearts), The Weeknd ("The Weekend", two
+  spots), Death Cab for Cutie ("Death Cab Cuties"), plus a few clear
+  word-level typos (Wreckage, not "Wreakage"; Just Like Heaven, not "Just
+  Live Heaven"; Love In Slow Motion, not "Love In Slow Montion"). Worth a
+  skim by Cainan since this is his real repertoire data.
 - Pages still to build: weddings.html, private-functions.html,
-  original-music.html, song-list.html, gigs.html. All are already linked
-  from nav/footer so will 404 until built.
+  original-music.html, gigs.html. All are already linked from nav/footer
+  so will 404 until built.
