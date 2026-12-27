@@ -281,6 +281,41 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   flex-wrap: wrap;
 }
 
+/* ---------- Inner page header (Contact and other non-hero pages) ---------- */
+.page-header {
+  background: var(--color-black);
+  color: var(--color-white);
+  text-align: center;
+  padding: 90px 0 64px;
+}
+.page-header .accent { margin-bottom: 10px; }
+.page-header h1 { color: var(--color-white); }
+.page-header .lede {
+  max-width: 620px;
+  margin: 20px auto 0;
+  font-size: 1.05rem;
+  color: var(--color-grey-on-dark);
+}
+
+/* ---------- Contact page direct details ---------- */
+.contact-direct {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+}
+.contact-direct li { margin-bottom: 10px; }
+.contact-direct a {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-red);
+}
+.contact-direct a:hover { color: var(--color-red-bright); }
+.form-hint {
+  font-size: 0.85rem;
+  color: var(--color-grey-600);
+  max-width: 40ch;
+}
+
 /* Placeholder for media not yet supplied */
 .media-placeholder {
   display: flex;
@@ -512,7 +547,7 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .footer-grid li { margin-bottom: 8px; }
 .footer-grid a:hover { color: var(--color-red-bright); }
 .footer-bottom {
-  border-top: 1px dashed rgba(255,255,255,0.2);
+  border-top: 1px solid rgba(255,255,255,0.15);
   padding-top: 20px;
   display: flex;
   justify-content: space-between;

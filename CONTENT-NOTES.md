@@ -71,3 +71,18 @@ should follow these without needing to be told again.
   cutover), and a LocalBusiness JSON-LD structured data block (name,
   description, image, areaServed, sameAs social links) for richer Google
   search listings.
+- Hero accent line is "[ hey, i'm cainan ]" (replaced "the next chapter",
+  which didn't make sense with no prior setup).
+- contact.html built (first inner page). Reuses the same header/footer and
+  the .cta-band/.enquiry-wrap layout as the homepage's quick enquiry
+  section, with a new .page-header section (dark, centred, no hero media)
+  for inner pages that don't need a full-bleed hero. Left column has
+  direct contact details (phone 0448 646 166, from the old Squarespace
+  contact page; email), right column has a fuller contact form (adds
+  phone + makes the message field required) wired to the same Web3Forms
+  access key, with a different hidden "subject" field so enquiries from
+  this page are distinguishable in the inbox from the homepage's quick
+  form. Same Event type dropdown as the homepage form.
+- Pages still to build: weddings.html, private-functions.html,
+  original-music.html, song-list.html, gigs.html. All are already linked
+  from nav/footer so will 404 until built.
