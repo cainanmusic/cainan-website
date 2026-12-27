@@ -132,6 +132,18 @@ should follow these without needing to be told again.
   not "Wreakage"; Just Like Heaven, not "Just Live Heaven"; Love In Slow
   Motion, not "Love In Slow Montion"). Worth a skim by Cainan since this
   is his real repertoire data.
+- song-list.html's top section replaced the solid-black .page-header box
+  with a new .song-hero treatment, inspired by outline.global/academy:
+  a radial red glow fading through near-black into pure white by the
+  bottom of the section (so it blends straight into the white "Popular
+  Picks" section below with no hard edge/seam), plus a giant, barely-
+  visible "SONGS" wordmark bleeding off the left edge in the background
+  (same idea as outline's ghosted "OUTLINE" watermark). This is specific
+  to song-list.html (a new .song-hero class), the existing .page-header
+  class other inner pages use (Contact) is untouched.
+- Cainan is considering recording cover versions of some setlist songs
+  and wants to eventually display them on the song list page somehow.
+  Nothing built yet, revisit once he has footage/audio to work with.
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.

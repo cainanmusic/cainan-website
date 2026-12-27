@@ -590,6 +590,43 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   gap: 12px;
 }
 
+/* ---------- Song List hero: outline.global-style fade, no hard edge ---------- */
+.song-hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 140px 0 190px;
+  background:
+    radial-gradient(ellipse 55% 55% at 50% 0%, rgba(163, 0, 0, 0.32), transparent 70%),
+    linear-gradient(180deg, var(--color-black) 0%, var(--color-near-black) 42%, var(--color-white) 100%);
+}
+.song-hero-watermark {
+  position: absolute;
+  top: 50%;
+  left: -2%;
+  transform: translateY(-50%);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(7rem, 20vw, 18rem);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+.song-hero .container { position: relative; z-index: 1; }
+.song-hero .accent { margin-bottom: 10px; }
+.song-hero h1 { color: var(--color-white); }
+.song-hero .lede {
+  max-width: 620px;
+  margin: 20px auto 0;
+  font-size: 1.05rem;
+  color: var(--color-grey-on-dark);
+}
+
 /* ---------- Song List page ---------- */
 .song-highlights { padding: 90px 0; }
 .song-highlight-grid {
