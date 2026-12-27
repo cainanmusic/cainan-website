@@ -5,8 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CAINAN | Live Music Tailored For Your Day</title>
 <meta name="description" content="Gold Coast live music for weddings, private functions and events. Tailored packages, acoustic guitar and loop station performances.">
+
+<!-- TODO: once cainanmusic.com.au is pointed at this site (DNS cutover),
+     update the canonical/og:url/og:image/twitter:image URLs below from the
+     workers.dev preview domain to https://cainanmusic.com.au/ -->
+<link rel="canonical" href="https://cainan-website.cainan-b68.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_AU">
+<meta property="og:site_name" content="Cainan Music">
+<meta property="og:title" content="CAINAN | Live Music Tailored For Your Day">
+<meta property="og:description" content="Gold Coast live music for weddings, private functions and events. Tailored packages, acoustic guitar and loop station performances.">
+<meta property="og:url" content="https://cainan-website.cainan-b68.workers.dev/">
+<meta property="og:image" content="https://cainan-website.cainan-b68.workers.dev/images/homepage/gold-coast-wedding-musician-live-looping-porch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="900">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CAINAN | Live Music Tailored For Your Day">
+<meta name="twitter:description" content="Gold Coast live music for weddings, private functions and events. Tailored packages, acoustic guitar and loop station performances.">
+<meta name="twitter:image" content="https://cainan-website.cainan-b68.workers.dev/images/homepage/gold-coast-wedding-musician-live-looping-porch.jpg">
+
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Cainan Music",
+  "description": "Gold Coast live music for weddings, private functions and events. Tailored acoustic guitar and loop station performances.",
+  "image": "https://cainan-website.cainan-b68.workers.dev/images/homepage/gold-coast-wedding-musician-live-looping-porch.jpg",
+  "url": "https://cainan-website.cainan-b68.workers.dev/",
+  "email": "info@cainanmusic.com.au",
+  "areaServed": ["Gold Coast", "Brisbane", "Toowoomba", "Sunshine Coast"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressRegion": "QLD",
+    "addressCountry": "AU"
+  },
+  "sameAs": [
+    "https://www.instagram.com/musicbycainan",
+    "https://www.instagram.com/cainanofficial",
+    "https://open.spotify.com/artist/2gw14R121ZheLA8KrVCrE0",
+    "https://www.youtube.com/@cainanofficial",
+    "https://music.apple.com/us/artist/cainan/1695840294"
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -87,13 +131,17 @@
   <section class="services">
     <div class="container">
       <div class="section-intro">
-        <h2>What I Play</h2>
-        <p>Three ways to book live music for your next event.</p>
+        <h2>What I Do</h2>
+        <p>Explore what I do for weddings, private functions and original music.</p>
       </div>
       <div class="service-grid">
 
         <article class="service-card">
-          <div class="media-placeholder">Weddings photo</div>
+          <div class="card-media">
+            <img src="images/homepage/gold-coast-wedding-musician-live-looping-porch.jpg"
+                 alt="Cainan playing acoustic guitar and loop station on a wedding ceremony verandah on the Gold Coast"
+                 width="1200" height="900" loading="lazy" decoding="async">
+          </div>
           <div class="card-body">
             <h3>Weddings</h3>
             <p>Ceremony, canapés and reception sets. Aisle songs, first dance
@@ -103,7 +151,11 @@
         </article>
 
         <article class="service-card">
-          <div class="media-placeholder">Private Functions photo</div>
+          <div class="card-media">
+            <img src="images/homepage/cainan-corporate-event-live-music-gold-coast.jpg"
+                 alt="Cainan performing live acoustic music on stage at a corporate conference event"
+                 width="1200" height="900" loading="lazy" decoding="async">
+          </div>
           <div class="card-body">
             <h3>Private Functions</h3>
             <p>Corporate events, birthdays and private parties. Live
@@ -113,11 +165,16 @@
         </article>
 
         <article class="service-card">
-          <div class="media-placeholder">Original music photo</div>
+          <div class="card-media">
+            <img src="images/homepage/cainan-original-music-artist-cameron-whitcomb.jpg"
+                 alt="Cainan backstage preparing for a live show with fellow artist Cameron Whitcomb"
+                 width="1200" height="900" loading="lazy" decoding="async">
+          </div>
           <div class="card-body">
             <h3>Original Music</h3>
             <p>Original songs written, recorded and produced from my home
-               studio. The project behind the live shows.</p>
+               studio. My biggest passion, and the project I'm working
+               towards making a full time career.</p>
             <a href="original-music.html" class="btn btn-outline-dark">Listen <span class="arrow">&rarr;</span></a>
           </div>
         </article>
@@ -178,12 +235,13 @@
             <label>Event date
               <input type="date" name="event_date">
             </label>
-            <label>Package
-              <select name="package">
+            <label>Event type
+              <select name="event_type">
                 <option value="">Select one</option>
                 <option value="wedding">Wedding</option>
                 <option value="private-function">Private Function</option>
-                <option value="not-sure">Not sure yet</option>
+                <option value="corporate-function">Corporate Function</option>
+                <option value="other">Other</option>
               </select>
             </label>
           </div>

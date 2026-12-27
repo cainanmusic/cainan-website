@@ -50,4 +50,24 @@ should follow these without needing to be told again.
   submissions/month, delivers to one recipient email. Domain restriction is
   a paid-only Web3Forms feature, so the form works the same on the
   cainan-website.cainan-b68.workers.dev test domain as it will once
-  cainanmusic.com.au is pointed at it later.
+  cainanmusic.com.au is pointed at it later. Confirmed working with a real
+  live test submission 2026-12-27.
+- Enquiry form's second dropdown is "Event type" (field name event_type),
+  options: Wedding, Private Function, Corporate Function, Other.
+- Homepage services section heading is "What I Do" / "Explore what I do
+  for weddings, private functions and original music."
+- Homepage service cards now use real photos (images/homepage/), replacing
+  the grey placeholder blocks: grayscale by default, full colour on hover
+  (matches the outline.global-inspired grayscale photography direction).
+  Files: gold-coast-wedding-musician-live-looping-porch.jpg (Weddings),
+  cainan-corporate-event-live-music-gold-coast.jpg (Private Functions, shot
+  at the Swishcon26 conference), cainan-original-music-artist-cameron-
+  whitcomb.jpg (Original Music). All cropped to 4:3, resized to 1200x900,
+  compressed, with descriptive alt text and width/height set to avoid
+  layout shift.
+- Added SEO basics to index.html <head>: canonical link, Open Graph +
+  Twitter card tags (currently pointing at the cainan-b68.workers.dev
+  preview domain, with a TODO to switch to cainanmusic.com.au at DNS
+  cutover), and a LocalBusiness JSON-LD structured data block (name,
+  description, image, areaServed, sameAs social links) for richer Google
+  search listings.
