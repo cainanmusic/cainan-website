@@ -33,3 +33,21 @@ should follow these without needing to be told again.
   Homepage shows 3 short pull-quotes (Bryeanne, Bronson & Kirtleigh, Sarah
   & James); the rest are reserved for a fuller reviews section on the
   Weddings page.
+- Homepage hero lede and the enquiry form subtext are finalised (blended
+  first-person copy; "Quick, easy way to check my availability for your
+  date.").
+- Footer logo and all footer social icons/pills are red by default (not
+  grey), per Cainan's request to echo the red brand colour. Footer logo
+  file: images/logo/cainan-secondary-red.svg.
+- Footer social links wired to real profiles: Spotify
+  (open.spotify.com/artist/2gw14R121ZheLA8KrVCrE0), YouTube
+  (youtube.com/@cainanofficial), Apple Music
+  (music.apple.com/us/artist/cainan/1695840294). Facebook is still a `#`
+  placeholder until the new page (paired with @musicbycainan) is created.
+- Quick-enquiry form is wired to Web3Forms (web3forms.com) via a client-side
+  fetch to https://api.web3forms.com/submit, with the access key as a
+  hidden field and a honeypot field for spam. Free plan: 250
+  submissions/month, delivers to one recipient email. Domain restriction is
+  a paid-only Web3Forms feature, so the form works the same on the
+  cainan-website.cainan-b68.workers.dev test domain as it will once
+  cainanmusic.com.au is pointed at it later.
