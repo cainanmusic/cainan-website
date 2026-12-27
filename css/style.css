@@ -807,11 +807,11 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .cta-split {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 40px;
+  justify-content: flex-start;
+  gap: 60px;
   text-align: left;
 }
-.cta-split .cta-text { flex: 1 1 60%; }
+.cta-split .cta-text { flex: 0 1 640px; }
 .cta-split .cta-text p { margin: 0; }
 .cta-split .btn-handwritten { flex: 0 0 auto; padding-bottom: 14px; }
 @media (max-width: 700px) {

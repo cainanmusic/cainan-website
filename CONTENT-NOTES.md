@@ -197,11 +197,12 @@ should follow these without needing to be told again.
   CTA above.
 - song-list.html's closing CTA (2026-12-27) changed from stacked/centred
   to a two-column layout (`.cta-split`, in style.css): the "Don't See
-  Your Song?" heading and paragraph left-aligned on the left (roughly
-  60% width), the handwritten "Get In Touch" button vertically centred
-  on the right. Drops back to a single centred stacked column under
-  700px. full-song-list.html's CTA is unaffected (different markup, the
-  one-line sentence version).
+  Your Song?" heading and paragraph left-aligned on the left (capped at
+  640px so the heading stays on one line), the handwritten "Get In
+  Touch" button vertically centred close alongside on the right (not
+  pushed to the far edge). Drops back to a single centred stacked
+  column under 700px. full-song-list.html's CTA is unaffected (different
+  markup, the one-line sentence version).
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.
