@@ -67,10 +67,12 @@
       <span class="accent">[ the next chapter ]</span>
       <h1>Live Music<br>Tailored For Your Day</h1>
       <p class="lede">
-        Gold Coast live music for weddings, private functions and special
-        occasions. Guitar and loop station performances with packages built
-        around your event, your songs and your budget. Servicing the Gold Coast,
-        Brisbane, Toowoomba and the Sunshine Coast.
+        Looking for a Gold Coast-based musician for your next event? I
+        specialise in live music for weddings, private functions and special
+        occasions, with guitar and loop station performances tailored to your
+        event, your songs and your budget. Whether you're hosting on the Gold
+        Coast, Brisbane, Toowoomba or the Sunshine Coast, I'd love to bring
+        your day to life with the perfect live soundtrack.
       </p>
       <div class="cta-row">
         <a href="weddings.html" class="btn btn-solid">View Wedding Packages <span class="arrow">&rarr;</span></a>
@@ -149,12 +151,45 @@
     </div>
   </section>
 
-  <!-- ============ FINAL CTA ============ -->
+  <!-- ============ QUICK ENQUIRY ============ -->
+  <!-- TODO: wire up to Web3Forms once an account + access key exist. Add
+       <input type="hidden" name="access_key" value="YOUR-KEY"> once set up. -->
   <section class="cta-band">
     <div class="container">
-      <h2>Have An Event Coming Up?</h2>
-      <p>Check my availability for your date and let's talk about music for your day.</p>
-      <a href="contact.html" class="btn btn-solid">Enquire Now <span class="arrow">&rarr;</span></a>
+      <div class="enquiry-wrap">
+        <div class="enquiry-intro">
+          <h2>Have An Event Coming Up?</h2>
+          <p>Quick, easy way to check my availability for your date.</p>
+        </div>
+        <form class="enquiry-form" id="quickEnquiryForm">
+          <div class="form-row">
+            <label>Name
+              <input type="text" name="name" required>
+            </label>
+            <label>Email
+              <input type="email" name="email" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Event date
+              <input type="date" name="event_date">
+            </label>
+            <label>Package
+              <select name="package">
+                <option value="">Select one</option>
+                <option value="wedding">Wedding</option>
+                <option value="private-function">Private Function</option>
+                <option value="not-sure">Not sure yet</option>
+              </select>
+            </label>
+          </div>
+          <label>Anything else? (venue, timing, song requests)
+            <textarea name="message" rows="3"></textarea>
+          </label>
+          <button type="submit" class="btn btn-solid">Check My Date <span class="arrow">&rarr;</span></button>
+          <p class="form-note" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -162,7 +197,42 @@
 
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-grid">
+
+    <div class="footer-top">
+      <a href="index.html" class="footer-logo">
+        <img src="images/logo/cainan-secondary-red.svg" alt="CAINAN">
+      </a>
+      <div class="footer-social">
+        <a class="social-pill" href="https://www.instagram.com/musicbycainan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@musicbycainan &middot; Live &amp; Functions</span>
+        </a>
+        <a class="social-pill" href="https://www.instagram.com/cainanofficial" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@cainanofficial &middot; Original Music</span>
+        </a>
+        <!-- TODO: replace # with the real Facebook page link once it exists -->
+        <a class="social-icon" href="#" target="_blank" rel="noopener" aria-label="Facebook (page coming soon)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 8.5h2.5V5.3C17 5.2 15.9 5 14.6 5c-2.7 0-4.6 1.7-4.6 4.7v2.3H7.3v3.3H10V23h3.4v-7.7h2.8l.4-3.3h-3.2V10c0-.9.3-1.5 1.6-1.5z"/></svg>
+        </a>
+        <!-- TODO: replace # with the real Spotify artist link -->
+        <a class="social-icon" href="#" target="_blank" rel="noopener" aria-label="Spotify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M6.8 10c3-.9 7.4-.5 10 1.2"/><path d="M7.4 13.2c2.5-.7 6-.5 8.4 1"/><path d="M8 16.2c2-.5 4.7-.4 6.6.7"/></svg>
+        </a>
+        <!-- TODO: replace # with the real YouTube channel link -->
+        <a class="social-icon" href="#" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10 9.5l5.2 2.5-5.2 2.5z" fill="var(--color-near-black)"/></svg>
+        </a>
+        <!-- TODO: replace # with the real Apple Music artist link -->
+        <a class="social-icon" href="#" target="_blank" rel="noopener" aria-label="Apple Music">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm3.6 6.1v5.9a2 2 0 1 1-1.1-1.8V9.6l-4 .9v4.6a2 2 0 1 1-1.1-1.8V8.7a.6.6 0 0 1 .46-.58l5.2-1.17a.6.6 0 0 1 .74.58z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <hr class="dotted-rule on-dark">
+
+    <div class="footer-grid footer-grid-2">
       <div>
         <h3>Cainan Music</h3>
         <p>Gold Coast, QLD. Servicing the Gold Coast, Brisbane, Toowoomba and the Sunshine Coast.</p>
@@ -177,14 +247,6 @@
           <li><a href="song-list.html">Song List</a></li>
           <li><a href="gigs.html">Gigs</a></li>
           <li><a href="contact.html">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Follow</h3>
-        <ul>
-          <li><a href="https://www.instagram.com/musicbycainan" target="_blank" rel="noopener">@musicbycainan &middot; Live &amp; Functions</a></li>
-          <li><a href="https://www.instagram.com/cainanofficial" target="_blank" rel="noopener">@cainanofficial &middot; Original Music</a></li>
-          <li><a href="#" target="_blank" rel="noopener">Facebook, Live &amp; Functions (link once page is created)</a></li>
         </ul>
       </div>
     </div>
@@ -212,6 +274,18 @@
         navToggle.setAttribute('aria-expanded', 'false');
         navToggle.textContent = 'Menu';
       });
+    });
+  }
+
+  // TODO: replace this placeholder with a real Web3Forms submission once
+  // the account and access key exist. For now it just confirms the form
+  // works without actually sending anything anywhere.
+  var enquiryForm = document.getElementById('quickEnquiryForm');
+  if (enquiryForm) {
+    enquiryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var note = enquiryForm.querySelector('.form-note');
+      note.textContent = "This form isn't connected yet, but it will be soon. For now, please use the Contact page.";
     });
   }
 </script>
