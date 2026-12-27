@@ -268,7 +268,20 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   color: var(--color-white);
 }
 .hero .accent { margin-bottom: 10px; }
-.hero h1 { max-width: 960px; margin-left: auto; margin-right: auto; color: var(--color-white); }
+/* Bleed wrapper: breaks the hero heading out of the normal 1180px content
+   container so it can run closer to the real viewport edges, for a big
+   fluid headline (the classic full-bleed-from-any-container technique). */
+.hero-bleed {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  margin-left: -50vw;
+  padding: 0 4vw;
+}
+.hero h1 {
+  color: var(--color-white);
+  font-size: clamp(2rem, 6.8vw, 8rem);
+}
 .hero .lede {
   max-width: 620px;
   margin: 26px auto 38px;
