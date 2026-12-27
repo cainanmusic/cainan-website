@@ -42,8 +42,17 @@
       <a href="contact.html" class="btn btn-solid">Contact</a>
     </div>
 
-    <button class="nav-toggle" aria-label="Open menu">Menu</button>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">Menu</button>
   </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="index.html">Home</a>
+    <a href="weddings.html">Weddings</a>
+    <a href="private-functions.html">Private Functions</a>
+    <a href="original-music.html">Original Music</a>
+    <a href="song-list.html">Song List</a>
+    <a href="gigs.html">Gigs</a>
+    <a href="contact.html" class="btn btn-solid">Contact</a>
+  </nav>
 </header>
 
 <main>
@@ -188,6 +197,23 @@
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  var navToggle = document.querySelector('.nav-toggle');
+  var mobileNav = document.getElementById('mobileNav');
+  if (navToggle && mobileNav) {
+    navToggle.addEventListener('click', function () {
+      var isOpen = mobileNav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      navToggle.textContent = isOpen ? 'Close' : 'Menu';
+    });
+    mobileNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        mobileNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.textContent = 'Menu';
+      });
+    });
+  }
 </script>
 
 </body>
