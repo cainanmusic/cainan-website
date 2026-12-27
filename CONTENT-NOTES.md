@@ -132,15 +132,22 @@ should follow these without needing to be told again.
   not "Wreakage"; Just Like Heaven, not "Just Live Heaven"; Love In Slow
   Motion, not "Love In Slow Montion"). Worth a skim by Cainan since this
   is his real repertoire data.
-- song-list.html's top section replaced the solid-black .page-header box
-  with a new .song-hero treatment, inspired by outline.global/academy:
-  a radial red glow fading through near-black into pure white by the
-  bottom of the section (so it blends straight into the white "Popular
-  Picks" section below with no hard edge/seam), plus a giant, barely-
-  visible "SONGS" wordmark bleeding off the left edge in the background
-  (same idea as outline's ghosted "OUTLINE" watermark). This is specific
-  to song-list.html (a new .song-hero class), the existing .page-header
-  class other inner pages use (Contact) is untouched.
+- song-list.html is now one continuous dark page, inspired by outline.
+  global/academy: a single gradient (.song-list-main, applied to the
+  page's <main>) runs from the hero all the way down through "Popular
+  Picks", the "Full Song List" link section and the closing "Don't See
+  Your Song?" band to the footer, red glow at the very top fading into
+  near-black and staying dark the whole way down so there is no white
+  block and no hard seam anywhere on the page. Popular Picks cards are
+  now translucent dark cards (rgba(255,255,255,0.05) with a faint
+  border) instead of light grey, matching the dark theme. No watermark
+  text (an earlier ghosted "SONGS" wordmark was tried and removed per
+  Cainan's call; if a watermark is wanted later it should be the actual
+  CAINAN logo mark, not text, but the current preference is none at
+  all). This redesign is scoped to song-list.html only, via the new
+  .song-list-main / .song-hero classes; full-song-list.html (the A-Z
+  list) keeps its original light page-header treatment unchanged, and
+  so does Contact's .page-header.
 - Cainan is considering recording cover versions of some setlist songs
   and wants to eventually display them on the song list page somehow.
   Nothing built yet, revisit once he has footage/audio to work with.
