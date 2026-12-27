@@ -300,24 +300,40 @@ should follow these without needing to be told again.
   - Package cards redesigned (2026-12-28), inspired by outline.global/academy's
     pricing-style cards: the whole `.package-card` is clickable (role="button",
     keyboard accessible), scales up slightly on hover
-    (`transform: scale()`, featured card scales more), and clicking anywhere
-    on a card smooth-scrolls to the new quick-enquiry form below and
-    pre-selects that package in the form's dropdown (data-package attribute
-    on each card, read by JS, matched against the form's `<select
-    name="package">` option values: `2-hour` / `3-hour` / `full-event`). The
-    middle "3 Hour Set" card is permanently (not just on hover) scaled up
-    ~6% and uses `transform-origin: top` so it grows downward rather than
-    upward, which matters because its handwritten callout (see next point)
-    is positioned relative to its un-scaled top edge. The old white
-    "Most Popular" pill badge was replaced with a Reenie Beanie handwritten
-    `.package-callout` (red text + a hand-drawn curved SVG arrow pointing
-    down into the card), same spirit as outline.global's "coming soon"
-    annotation. It needs real vertical clearance above the card to avoid
-    overlapping the section-intro paragraph (`.package-grid` has
-    `margin-top` for this) and, on the mobile single-column layout, above
-    the featured card specifically needs its own `margin-top` too so the
-    callout doesn't collide with the card above it in the stack, this was
-    fixed once already so don't strip that spacing out.
+    (`transform: scale()`), and clicking anywhere on a card smooth-scrolls
+    to the quick-enquiry form below and pre-selects that package in the
+    form's dropdown (data-package attribute on each card, read by JS,
+    matched against the form's `<select name="package">` option values:
+    `2-hour` / `3-hour` / `full-event`).
+    The middle "3 Hour Set" card is permanently (not just on hover) scaled
+    up only slightly (`scale(1.025)`, hover `scale(1.06)`, after an earlier
+    pass at ~6%/9.5% was tried and found too big) via
+    `.package-card.featured`, which lives inside its own
+    `.package-featured-wrap` div together with its handwritten callout as a
+    *sibling*, not a child, of the card. This decoupling is deliberate: it
+    lets the card keep a normal centered transform-origin, so scaling it up
+    makes it overhang its neighbours evenly top and bottom (matching the
+    outline.global reference), while the callout's own absolute position
+    (relative to the wrap) is never dragged around by the card's transform.
+    `.package-grid` has `align-items: center` so the three cards (of
+    different natural heights) line up on their vertical centre, which is
+    what makes the even overhang work.
+    The old white "Most Popular" pill badge was replaced with a Reenie
+    Beanie handwritten `.package-callout`: on desktop, white text ("Most
+    Popular", tilted) sitting above a white hand-drawn curved SVG arrow
+    that dips down and touches the top of the card (same spirit as
+    outline.global's "coming soon" annotation, which also uses a
+    text-above-arrow layout). It needs real vertical clearance above the
+    card to avoid overlapping the section-intro paragraph above
+    (`.package-grid`'s `margin-top: 96px` exists for this, confirmed via
+    bounding-box checks, don't shrink it without re-checking for overlap).
+    On mobile (`≤900px`, single-column stack) there's no room for the
+    arrow's clearance between stacked cards, so the callout instead sits
+    directly on top of the card itself, like a stamp: top-right corner,
+    tilted text only, arrow hidden (`display:none`), no extra margin
+    needed above the card any more now that nothing floats above it.
+    Colour is white in both cases (not the brand red) so it reads clearly
+    against both the dark section background and the red card.
   - Quick enquiry form (`#eventEnquiry`, 2026-12-28): a new Web3Forms form
     at the very bottom of the page, same account/access key as the
     homepage's "Check My Date" form, replacing the old simple closing CTA

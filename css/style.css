@@ -900,8 +900,9 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .package-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  align-items: center;
   gap: 28px;
-  margin-top: 70px;
+  margin-top: 96px;
 }
 @media (max-width: 900px) {
   .package-grid { grid-template-columns: 1fr; margin-top: 70px; }
@@ -922,54 +923,73 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   transform: scale(1.035);
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
 }
+/* The featured card sits in its own wrapper so its handwritten callout
+   (positioned relative to the wrapper) is never dragged around by the
+   card's own scale transform. Centered transform-origin lets the card
+   overhang evenly above and below its neighbours, rather than only
+   growing downward. */
+.package-featured-wrap { position: relative; }
 .package-card.featured {
   background: var(--color-red);
   border-color: var(--color-red);
   padding: 40px 32px;
-  transform: scale(1.06);
-  transform-origin: 50% 0%;
+  transform: scale(1.025);
   z-index: 1;
 }
 .package-card.featured:hover,
 .package-card.featured:focus-visible {
-  transform: scale(1.095);
+  transform: scale(1.06);
 }
 @media (max-width: 900px) {
-  .package-card.featured { transform: none; margin-top: 64px; }
+  .package-card.featured { transform: none; }
   .package-card.featured:hover,
   .package-card.featured:focus-visible { transform: scale(1.035); }
 }
 .package-callout {
   position: absolute;
-  top: -72px;
-  right: 10%;
+  top: -78px;
+  right: 16%;
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
 }
 .package-callout .callout-text {
   font-family: var(--font-accent);
   font-size: 1.9rem;
   line-height: 1;
-  color: var(--color-red-bright);
-  transform: rotate(-7deg);
+  color: var(--color-white);
+  transform: rotate(-4deg);
   white-space: nowrap;
 }
 .package-callout .callout-arrow {
-  width: 38px;
-  height: 46px;
+  width: 34px;
+  height: 58px;
   flex-shrink: 0;
+  transform: rotate(8deg);
+  margin-top: -2px;
 }
 .package-callout .callout-arrow path {
   fill: none;
-  stroke: var(--color-red-bright);
+  stroke: var(--color-white);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 @media (max-width: 900px) {
-  .package-callout { top: -58px; right: auto; left: 50%; transform: translateX(-28%); }
-  .package-callout .callout-text { font-size: 1.5rem; }
-  .package-callout .callout-arrow { width: 28px; height: 34px; }
+  /* On mobile the callout sits directly on the card itself, like a stamp,
+     instead of hovering above it with an arrow (there's no room for the
+     arrow's clearance in the stacked single-column layout). */
+  .package-callout {
+    top: 24px;
+    right: 20px;
+    left: auto;
+    transform: none;
+  }
+  .package-callout .callout-text {
+    font-size: 1.4rem;
+    transform: rotate(-6deg);
+  }
+  .package-callout .callout-arrow { display: none; }
 }
 .package-card .package-number {
   font-family: var(--font-heading);
