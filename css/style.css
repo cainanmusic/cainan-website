@@ -801,6 +801,27 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .song-cta h2 { color: var(--color-white); margin-bottom: 14px; }
 .song-cta p { max-width: 520px; margin: 0 auto 28px; color: var(--color-grey-on-dark); }
 .song-list-main .song-cta { background: none; }
+
+/* Two-column layout for the Song List page's closing CTA: text on the
+   left, the handwritten button on the right, vertically centred. */
+.cta-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  text-align: left;
+}
+.cta-split .cta-text { flex: 1 1 60%; }
+.cta-split .cta-text p { margin: 0; }
+.cta-split .btn-handwritten { flex: 0 0 auto; padding-bottom: 14px; }
+@media (max-width: 700px) {
+  .cta-split {
+    flex-direction: column;
+    text-align: center;
+    gap: 28px;
+  }
+  .cta-split .cta-text p { margin: 0 auto; }
+}
 .song-cta p.cta-sentence {
   font-family: var(--font-body);
   font-size: 1.6rem;
