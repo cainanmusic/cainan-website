@@ -16,8 +16,18 @@ should follow these without needing to be told again.
   are CSS variables, never hardcode a hex red in markup, if the brand book
   changes either value, update the variable once in style.css and it
   cascades everywhere.
-- Use "Private Functions" consistently (not "Functions + Events" or
-  "Functions" as the old site mixed).
+- Page/nav title is "Events" (file: events.html), not "Private Functions".
+  Decided 2026-12-27: "Private Functions" (and plain "Functions") reads as
+  invite-only bookings and doesn't naturally stretch to cover markets and
+  fetes, which are public, not private. "Events" is the broadest natural
+  umbrella and matches the old Squarespace site's own URL (/events), which
+  already covered corporate functions, Christmas parties, private parties,
+  birthdays and engagement parties. This one page is meant to cover all of
+  that plus markets and fetes (weddings keep their own separate page). The
+  enquiry form's "Event type" dropdown still has a `private-function` option
+  labelled "Private Function" alongside "Corporate Function" (see below);
+  that's a deliberate, separate decision (lead categorisation, not the page
+  title) and was left as-is.
 - Fonts: Figtree italic, weight 900, all-caps (all headings: h1/h2/h3/
   .heading), Figtree regular weights (body copy/buttons), Reenie Beanie
   (accent/handwritten lines). All free Google Fonts. Anybody was the
@@ -35,7 +45,7 @@ should follow these without needing to be told again.
   Rejected: the hand-circled keyword accent on headline text (tried, user
   did not like it, removed).
 - Header: centred CAINAN wordmark logo (images/logo/cainan-white.svg) with
-  nav split either side (left: Weddings, Private Functions, Original Music;
+  nav split either side (left: Weddings, Events, Original Music;
   right: Song List, Gigs + a Contact button). No "Home" nav link since the
   logo click goes home; footer nav still lists Home for completeness.
   Announcement bar above the header links straight to the Original Music
@@ -69,13 +79,15 @@ should follow these without needing to be told again.
 - Enquiry form's second dropdown is "Event type" (field name event_type),
   options: Wedding, Private Function, Corporate Function, Other.
 - Homepage services section heading is "What I Do" / "Explore what I do
-  for weddings, private functions and original music."
+  for weddings, events and original music." The Events card's description
+  was broadened (2026-12-27) to "Corporate events, birthdays, Christmas
+  parties, markets and fetes" to match the renamed page's fuller scope.
 - Homepage service cards now use real photos (images/homepage/), replacing
   the grey placeholder blocks: grayscale by default, full colour on hover
   (matches the outline.global-inspired grayscale photography direction).
   Files: gold-coast-wedding-musician-live-looping-porch.jpg (Weddings),
-  cainan-corporate-event-live-music-gold-coast.jpg (Private Functions, shot
-  at the Swishcon26 conference), cainan-original-music-artist-cameron-
+  cainan-corporate-event-live-music-gold-coast.jpg (Events, shot at the
+  Swishcon26 conference), cainan-original-music-artist-cameron-
   whitcomb.jpg (Original Music). All cropped to 4:3, resized to 1200x900,
   compressed, with descriptive alt text and width/height set to avoid
   layout shift.
@@ -203,6 +215,7 @@ should follow these without needing to be told again.
   pushed to the far edge). Drops back to a single centred stacked
   column under 700px. full-song-list.html's CTA is unaffected (different
   markup, the one-line sentence version).
-- Pages still to build: weddings.html, private-functions.html,
-  original-music.html, gigs.html. All are already linked from nav/footer
-  so will 404 until built.
+- Pages still to build: weddings.html, events.html, original-music.html,
+  gigs.html. All are already linked from nav/footer so will 404 until
+  built. Gigs is the natural home for public performances (markets, fetes,
+  pub gigs) if any content doesn't end up folded into events.html instead.
