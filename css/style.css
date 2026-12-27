@@ -607,7 +607,16 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 /* ---------- Song List page: one continuous dark gradient, header to footer ---------- */
 /* Drop the sticky header's bottom border only when this page follows it, so
    there's no hard seam where the header meets the gradient below. */
-.site-header:has(+ .song-list-main) { border-bottom-color: transparent; }
+/* The header's normal background is 92% opacity, which blends with
+   whatever's behind it (handy for the glassy look over a photo hero), but
+   on this page there's nothing behind it at the very top, so that 8%
+   lets the white page background show through and makes the header read
+   lighter than the pure-black gradient below it. Make it fully solid here
+   so the two match exactly, with no seam. */
+.site-header:has(+ .song-list-main) {
+  background: var(--color-black);
+  border-bottom-color: transparent;
+}
 
 .song-list-main {
   position: relative;
