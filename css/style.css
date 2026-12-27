@@ -598,13 +598,11 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .song-list-main {
   position: relative;
   background:
-    radial-gradient(ellipse 75% 45% at 50% 32%, rgba(163, 0, 0, 0.38), transparent 68%),
+    radial-gradient(ellipse 75% 45% at 50% 38%, rgba(163, 0, 0, 0.40), transparent 68%),
     linear-gradient(180deg,
-      var(--color-near-black) 0%,
-      var(--color-near-black) 12%,
-      var(--color-black) 48%,
-      var(--color-near-black) 82%,
-      var(--color-near-black) 97%,
+      var(--color-black) 0%,
+      var(--color-near-black) 25%,
+      var(--color-near-black) 60%,
       var(--color-black) 100%);
 }
 .song-hero {
