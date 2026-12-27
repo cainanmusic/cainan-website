@@ -151,10 +151,10 @@ should follow these without needing to be told again.
   text (an earlier ghosted "SONGS" wordmark was tried and removed per
   Cainan's call; if a watermark is wanted later it should be the actual
   CAINAN logo mark, not text, but the current preference is none at
-  all). This redesign is scoped to song-list.html only, via the new
-  .song-list-main / .song-hero classes; full-song-list.html (the A-Z
-  list) keeps its original light page-header treatment unchanged, and
-  so does Contact's .page-header.
+  all). This same .song-list-main / .song-hero treatment was later
+  extended to full-song-list.html too (see below); Contact's
+  .page-header is the only page still on the original light-header
+  pattern.
 - Cainan is considering recording cover versions of some setlist songs
   and wants to eventually display them on the song list page somehow.
   Nothing built yet, revisit once he has footage/audio to work with.
@@ -167,6 +167,17 @@ should follow these without needing to be told again.
   identical CTA band on full-song-list.html still uses the regular solid
   `.btn-solid` pill (not changed, wasn't asked). Fine to reuse
   `.btn-handwritten` elsewhere later if Cainan likes the look.
+- full-song-list.html redesigned (2026-12-27) to match song-list.html's
+  dark theme: now uses .song-list-main / .song-hero too, so it's one
+  continuous dark gradient from the header all the way through the full
+  295-song A-Z list to the footer (no white section anywhere on the
+  page). The search box was restyled as a dark rounded pill with a
+  magnifying-glass icon (referencing the LSKD site), placeholder text
+  "Search Songs...". The live song count and "Back to Song List" link
+  were kept, just recoloured for the dark background. The closing "Get
+  In Touch" button here stays the regular solid `.btn-solid` pill
+  (Cainan's call, to keep it distinct from song-list.html's handwritten
+  one for now).
 - Pages still to build: weddings.html, private-functions.html,
   original-music.html, gigs.html. All are already linked from nav/footer
   so will 404 until built.

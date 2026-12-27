@@ -91,10 +91,10 @@
   </nav>
 </header>
 
-<main>
+<main class="song-list-main">
 
   <!-- ============ PAGE HEADER ============ -->
-  <section class="page-header">
+  <section class="song-hero">
     <div class="container">
       <span class="accent">[ a to z ]</span>
       <h1>Full Song List</h1>
@@ -109,7 +109,13 @@
       <p class="back-link"><a href="song-list.html">&larr; Back to Song List</a></p>
 
       <div class="song-search-wrap">
-        <input type="search" id="songSearch" class="song-search" placeholder="Search by song or artist...">
+        <div class="song-search-field">
+          <input type="search" id="songSearch" class="song-search" placeholder="Search Songs...">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
         <p id="songCount" class="form-hint" aria-live="polite"></p>
       </div>
 

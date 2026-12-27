@@ -701,7 +701,7 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .song-sep { color: var(--color-grey-300); margin: 0 6px; font-weight: 400; }
 .song-highlight-list .song-artist { color: var(--color-grey-on-dark); font-weight: 400; }
 .song-list-grid .song-artist {
-  color: var(--color-grey-600);
+  color: var(--color-grey-on-dark);
   font-weight: 400;
 }
 
@@ -711,8 +711,8 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 
 .song-full { padding: 0 0 90px; }
 .back-link { margin: 0 0 32px; }
-.back-link a { color: var(--color-grey-600); font-weight: 600; font-size: 0.9rem; }
-.back-link a:hover { color: var(--color-red); }
+.back-link a { color: var(--color-grey-on-dark); font-weight: 600; font-size: 0.9rem; }
+.back-link a:hover { color: var(--color-red-bright); }
 .song-search-wrap {
   display: flex;
   align-items: center;
@@ -721,19 +721,45 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   gap: 12px;
   margin-bottom: 28px;
 }
-.song-search {
+/* Dark rounded pill search field, with a magnifying-glass icon inset on the
+   right (matches the reference search bar look). */
+.song-search-field {
+  position: relative;
   flex: 1;
   min-width: 240px;
   max-width: 420px;
+}
+.song-search {
+  width: 100%;
   font-family: var(--font-body);
   font-size: 0.95rem;
-  padding: 12px 14px;
-  border: 1.5px solid var(--color-grey-300);
-  border-radius: 8px;
-  background: var(--color-white);
-  color: var(--color-black);
+  padding: 14px 48px 14px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-white);
 }
-.song-search:focus { outline: none; border-color: var(--color-red); }
+.song-search::placeholder { color: var(--color-grey-on-dark); }
+.song-search:focus {
+  outline: none;
+  border-color: var(--color-red-bright);
+  background: rgba(255, 255, 255, 0.09);
+}
+.song-search-field .search-icon {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--color-grey-on-dark);
+  pointer-events: none;
+}
+/* Form hints (the live song count, and the "no results" message) sit on the
+   dark gradient on this page now, so lighten them for contrast. */
+.song-list-main .form-hint { color: var(--color-grey-on-dark); }
+.song-list-main #noResults a { color: var(--color-red); }
+.song-list-main #noResults a:hover { color: var(--color-red-bright); }
 .song-list-grid {
   columns: 3;
   column-gap: 40px;
@@ -743,10 +769,10 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .song-list-grid li {
   break-inside: avoid;
   padding: 9px 0;
-  border-bottom: 1px solid var(--color-grey-300);
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
   font-size: 0.92rem;
 }
-.song-list-grid .song-title { font-weight: 600; }
+.song-list-grid .song-title { font-weight: 600; color: var(--color-white); }
 .song-list-grid li[hidden] { display: none; }
 
 .song-cta {
