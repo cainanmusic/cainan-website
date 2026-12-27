@@ -111,7 +111,7 @@
       <div class="enquiry-wrap">
         <div class="enquiry-intro">
           <h2>Direct Contact</h2>
-          <p>Prefer to skip the form? Reach out straight away.</p>
+          <p>Prefer to skip the form? Reach out directly.</p>
           <ul class="contact-direct">
             <li>
               <a href="tel:+61448646166">0448 646 166</a>
@@ -144,14 +144,22 @@
               <input type="date" name="event_date">
             </label>
           </div>
-          <label>Event type
-            <select name="event_type">
-              <option value="">Select one</option>
-              <option value="wedding">Wedding</option>
-              <option value="private-function">Private Function</option>
-              <option value="corporate-function">Corporate Function</option>
-              <option value="other">Other</option>
-            </select>
+          <div class="form-row">
+            <label>Event type
+              <select name="event_type">
+                <option value="">Select one</option>
+                <option value="wedding">Wedding</option>
+                <option value="private-function">Private Function</option>
+                <option value="corporate-function">Corporate Function</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Event location (if you have it)
+              <input type="text" name="event_location" placeholder="Venue or suburb">
+            </label>
+          </div>
+          <label>How did you find me?
+            <input type="text" name="how_found" placeholder="Google, Instagram, a friend's recommendation...">
           </label>
           <label>Your message
             <textarea name="message" rows="4" placeholder="Venue, timing, song requests, or anything else I should know" required></textarea>
