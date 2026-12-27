@@ -258,7 +258,7 @@
 
       <div class="package-grid">
 
-        <div class="package-card">
+        <div class="package-card" data-package="2-hour" tabindex="0" role="button" aria-label="Enquire about the 2 Hour Set package">
           <p class="package-number">01</p>
           <h3>2 Hour Set</h3>
           <p class="package-desc">Perfect for a shorter function, birthday or intimate backyard gathering.</p>
@@ -270,8 +270,14 @@
           <p class="package-note">2027 packages start from this price.</p>
         </div>
 
-        <div class="package-card featured">
-          <span class="package-badge">Most Popular</span>
+        <div class="package-card featured" data-package="3-hour" tabindex="0" role="button" aria-label="Enquire about the 3 Hour Set package">
+          <div class="package-callout" aria-hidden="true">
+            <span class="callout-text">Most Popular</span>
+            <svg class="callout-arrow" viewBox="0 0 60 70" preserveAspectRatio="none">
+              <path d="M8,4 C 2,24 14,36 20,46 C 26,56 30,60 34,62" stroke-width="2"/>
+              <path d="M34,62 L25,59 M34,62 L32,52" stroke-width="2"/>
+            </svg>
+          </div>
           <p class="package-number">02</p>
           <h3>3 Hour Set</h3>
           <p class="package-desc">The most popular choice for private parties and corporate functions.</p>
@@ -284,7 +290,7 @@
           <p class="package-note">2027 packages start from this price.</p>
         </div>
 
-        <div class="package-card">
+        <div class="package-card" data-package="full-event" tabindex="0" role="button" aria-label="Enquire about the Full Event package">
           <p class="package-number">03</p>
           <h3>Full Event</h3>
           <p class="package-desc">Up to 5 hours of coverage, so you don't need to stress about the vibe dropping off.</p>
@@ -303,7 +309,7 @@
         the <a href="song-list.html">song list</a>? I'm happy to learn it for your event.
       </p>
       <div class="package-foot-cta">
-        <a href="contact.html" class="btn btn-solid">Enquire Now <span class="arrow">&rarr;</span></a>
+        <a href="#eventEnquiry" class="btn btn-solid">Enquire Now <span class="arrow">&rarr;</span></a>
       </div>
     </div>
   </section>
@@ -385,16 +391,51 @@
     </div>
   </section>
 
-  <!-- ============ CLOSING CTA ============ -->
-  <section class="song-cta">
+  <!-- ============ QUICK ENQUIRY ============ -->
+  <!-- Wired up to Web3Forms (web3forms.com), same account as the homepage
+       quick enquiry form, delivers to info@cainanmusic.com.au. Clicking a
+       package card above smooth-scrolls here and pre-selects that package
+       in the dropdown (see the script at the bottom of the page). -->
+  <section class="event-enquiry" id="eventEnquiry">
     <div class="container">
-      <h2>Reach Out For A Quote Or To Secure Your Date</h2>
-      <a href="contact.html" class="btn-handwritten">
-        Enquire About Your Event
-        <svg class="underline" viewBox="0 0 224 16" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M18,6 C 10,4 4,7 6,9 C 10,11 40,5 66,7.5 C 96,10 120,3 148,6.5 C 172,9 194,4 214,7" stroke-width="1.5"/>
-        </svg>
-      </a>
+      <div class="section-intro">
+        <span class="accent">[ let's talk ]</span>
+        <h2>Reach Out For A Quote Or To Secure Your Date</h2>
+        <p>Pick a package above or just send through your event details, I'll get back to you quickly.</p>
+      </div>
+      <form class="enquiry-form" id="eventEnquiryForm">
+        <input type="hidden" name="access_key" value="53350051-822a-4485-ad2e-9299a7b750b3">
+        <input type="hidden" name="subject" value="New Events page enquiry from cainanmusic.com.au">
+        <input type="hidden" name="from_name" value="Cainan Music website">
+        <input type="checkbox" name="botcheck" class="hidden-field" tabindex="-1" autocomplete="off">
+        <div class="form-row">
+          <label>Name
+            <input type="text" name="name" required>
+          </label>
+          <label>Email
+            <input type="email" name="email" required>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Event date
+            <input type="date" name="event_date">
+          </label>
+          <label>Package
+            <select name="package" id="packageSelect">
+              <option value="">Select one</option>
+              <option value="2-hour">2 Hour Set, $550</option>
+              <option value="3-hour">3 Hour Set, $750</option>
+              <option value="full-event">Full Event, $1,100</option>
+              <option value="not-sure">Not sure yet / custom</option>
+            </select>
+          </label>
+        </div>
+        <label>Anything else? (venue, timing, song requests)
+          <textarea name="message" rows="3"></textarea>
+        </label>
+        <button type="submit" class="btn btn-solid">Send Enquiry <span class="arrow">&rarr;</span></button>
+        <p class="form-note" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -536,6 +577,62 @@
       if (e.key === 'ArrowRight') show(currentIndex + 1);
     });
   })();
+
+  // ---------- Package cards: click (or Enter/Space) to jump to the enquiry form, pre-selecting that package ----------
+  (function () {
+    var cards = document.querySelectorAll('.package-card[data-package]');
+    var packageSelect = document.getElementById('packageSelect');
+    var enquirySection = document.getElementById('eventEnquiry');
+    if (!cards.length || !packageSelect || !enquirySection) return;
+
+    function selectPackage(value) {
+      packageSelect.value = value;
+      enquirySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      packageSelect.classList.add('flash');
+      window.setTimeout(function () { packageSelect.classList.remove('flash'); }, 900);
+    }
+
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () { selectPackage(card.dataset.package); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectPackage(card.dataset.package);
+        }
+      });
+    });
+  })();
+
+  // ---------- Events page quick enquiry form: Web3Forms, same account as the homepage form ----------
+  var eventEnquiryForm = document.getElementById('eventEnquiryForm');
+  if (eventEnquiryForm) {
+    eventEnquiryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var note = eventEnquiryForm.querySelector('.form-note');
+      var button = eventEnquiryForm.querySelector('button[type="submit"]');
+      note.textContent = 'Sending...';
+      button.disabled = true;
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(eventEnquiryForm)
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          button.disabled = false;
+          if (data.success) {
+            note.textContent = "Thanks! I've got your details and I'll be in touch shortly.";
+            eventEnquiryForm.reset();
+          } else {
+            note.textContent = "Something went wrong sending that. Please try the Contact page instead.";
+          }
+        })
+        .catch(function () {
+          button.disabled = false;
+          note.textContent = "Something went wrong sending that. Please try the Contact page instead.";
+        });
+    });
+  }
 </script>
 
 </body>

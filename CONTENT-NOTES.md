@@ -297,7 +297,41 @@ should follow these without needing to be told again.
   - Pricing: 3 packages, 2 Hour Set ($550), 3 Hour Set ($750, "Most
     Popular"), Full Event up to 5 hours ($1,100). See the pricing-year
     rule above for which year to quote.
+  - Package cards redesigned (2026-12-28), inspired by outline.global/academy's
+    pricing-style cards: the whole `.package-card` is clickable (role="button",
+    keyboard accessible), scales up slightly on hover
+    (`transform: scale()`, featured card scales more), and clicking anywhere
+    on a card smooth-scrolls to the new quick-enquiry form below and
+    pre-selects that package in the form's dropdown (data-package attribute
+    on each card, read by JS, matched against the form's `<select
+    name="package">` option values: `2-hour` / `3-hour` / `full-event`). The
+    middle "3 Hour Set" card is permanently (not just on hover) scaled up
+    ~6% and uses `transform-origin: top` so it grows downward rather than
+    upward, which matters because its handwritten callout (see next point)
+    is positioned relative to its un-scaled top edge. The old white
+    "Most Popular" pill badge was replaced with a Reenie Beanie handwritten
+    `.package-callout` (red text + a hand-drawn curved SVG arrow pointing
+    down into the card), same spirit as outline.global's "coming soon"
+    annotation. It needs real vertical clearance above the card to avoid
+    overlapping the section-intro paragraph (`.package-grid` has
+    `margin-top` for this) and, on the mobile single-column layout, above
+    the featured card specifically needs its own `margin-top` too so the
+    callout doesn't collide with the card above it in the stack, this was
+    fixed once already so don't strip that spacing out.
+  - Quick enquiry form (`#eventEnquiry`, 2026-12-28): a new Web3Forms form
+    at the very bottom of the page, same account/access key as the
+    homepage's "Check My Date" form, replacing the old simple closing CTA
+    button. Fields: name, email, event date, package (dropdown, pre-filled
+    by clicking a package card above, see above), message. The generic
+    "Enquire Now" button under the package grid and the page's closing CTA
+    both now point to `#eventEnquiry` (smooth scroll, `scroll-behavior:
+    smooth` is set globally) instead of linking out to contact.html. The
+    hero's own "Enquire Now" button still links to contact.html, that
+    wasn't changed. If Cainan ever wants this page's enquiries to land in a
+    different inbox or with a different subject line, edit the hidden
+    `subject`/`access_key` fields on this form only, the homepage form is
+    separate.
   - events.html is considered feature-complete and was pushed live
     2026-12-28 (hero, event types, 8-photo bento gallery with lightbox,
-    3 video placeholders, 3 pricing packages, 7-question FAQ, closing
-    CTA).
+    3 video placeholders, 3 pricing packages with click-to-enquire, a
+    package-aware quick enquiry form, 7-question FAQ).
