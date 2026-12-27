@@ -591,14 +591,20 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 }
 
 /* ---------- Song List page: one continuous dark gradient, header to footer ---------- */
+/* Drop the sticky header's bottom border only when this page follows it, so
+   there's no hard seam where the header meets the gradient below. */
+.site-header:has(+ .song-list-main) { border-bottom-color: transparent; }
+
 .song-list-main {
   position: relative;
   background:
-    radial-gradient(ellipse 70% 35% at 50% 0%, rgba(163, 0, 0, 0.30), transparent 55%),
+    radial-gradient(ellipse 75% 45% at 50% 32%, rgba(163, 0, 0, 0.38), transparent 68%),
     linear-gradient(180deg,
-      var(--color-black) 0%,
-      var(--color-near-black) 20%,
-      var(--color-near-black) 80%,
+      var(--color-near-black) 0%,
+      var(--color-near-black) 12%,
+      var(--color-black) 48%,
+      var(--color-near-black) 82%,
+      var(--color-near-black) 97%,
       var(--color-black) 100%);
 }
 .song-hero {
