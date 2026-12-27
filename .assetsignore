@@ -1,0 +1,10 @@
+node_modules
+.git
+.DS_Store
+.env*
+*.map
+README.md
+CONTENT-NOTES.md
+content/
+wrangler.jsonc
+.assetsignore
