@@ -1,6 +1,6 @@
 // Quick, local sanity test for the iCal parsing + privacy-filter logic.
 // Run with: node worker/test.mjs
-import {
+import worker, {
   parseIcs,
   filterForPublic,
   nextWeekWindowBrisbane,
@@ -344,6 +344,44 @@ check("UTC Z 09:00 -> 7PM Brisbane", parseDtValue(`${wedIcs}T090000Z`, []).time,
   const result = await readPublished(env);
   check("rollover survives a leftover non-array 'confirmed' value without crashing", result.map((w) => w.weekOf), [
     "2026-12-28",
+  ]);
+}
+
+// --- /api/gigs/publish-now: forces the Monday rollover immediately,
+// instead of waiting for the Worker's own 1am cron - needed on a
+// bootstrap, or any time something's been confirmed and shouldn't have
+// to sit in the queue for up to a week before it's actually visible. ---
+{
+  const published = [{ weekOf: "2026-12-28", days: [] }];
+  const confirmed = [{ weekOf: "2027-01-25", days: [{ status: "booked", date: "2027-01-26" }] }];
+  const kv = makeFakeKv({ published: JSON.stringify(published), confirmed: JSON.stringify(confirmed) });
+  const env = { GIGS_KV: kv, ADMIN_TOKEN: "test-token" };
+
+  const unauthed = await worker.fetch(
+    new Request("https://example.com/api/gigs/publish-now", { method: "POST" }),
+    env
+  );
+  check("publish-now rejects a request with no admin token", unauthed.status, 401);
+  check("publish-now leaves 'published' untouched when rejected", (await readPublished(env)).map((w) => w.weekOf), [
+    "2026-12-28",
+  ]);
+
+  const authed = await worker.fetch(
+    new Request("https://example.com/api/gigs/publish-now", {
+      method: "POST",
+      headers: { Authorization: "Bearer test-token" },
+    }),
+    env
+  );
+  const body = await authed.json();
+  check("publish-now succeeds with the right admin token", body.ok, true);
+  check("publish-now immediately rolls the confirmed week into 'published'", body.weeks.map((w) => w.weekOf), [
+    "2026-12-28",
+    "2027-01-25",
+  ]);
+  check("publish-now actually wrote that to KV, not just the response", (await readPublished(env)).map((w) => w.weekOf), [
+    "2026-12-28",
+    "2027-01-25",
   ]);
 }
 

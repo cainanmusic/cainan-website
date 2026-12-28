@@ -112,6 +112,17 @@ export default {
         if (!isAuthorized(request, env)) return unauthorized();
         return await handleConfirm(request, env);
       }
+
+      // Confirming only queues data for the Monday 1am Brisbane cron to
+      // roll into "published" - fine week to week, but on a bootstrap
+      // (or whenever something's been confirmed and shouldn't have to
+      // wait for the next Monday), this forces that same rollover to
+      // happen right now instead.
+      if (url.pathname === "/api/gigs/publish-now" && request.method === "POST") {
+        if (!isAuthorized(request, env)) return unauthorized();
+        await rollPublishedWeeks(env);
+        return jsonResponse({ ok: true, weeks: await readPublished(env) });
+      }
     } catch (err) {
       return jsonResponse({ error: "Internal error", detail: String(err && err.message ? err.message : err) }, 500);
     }
