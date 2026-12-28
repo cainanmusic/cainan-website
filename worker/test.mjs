@@ -85,17 +85,31 @@ hideWords.forEach((word) => {
   check(`hide-keyword "${word}" forces booked`, filterForPublic(fakeEvent), { status: "booked", date: "2027-01-05" });
 });
 
-// --- an unfamiliar title with no name and no hide-word defaults to booked ---
-check("unrecognised venue-only title defaults to booked (per Cainan's chosen default)", filterForPublic({
+// --- a title with no name, no hide-word, and no recognised venue word
+// defaults to booked (e.g. a venue not yet on the known-venues list) ---
+check("unrecognised venue-only title defaults to booked (not yet on the venue list)", filterForPublic({
   title: "Nobbys Beach Holiday Village",
   date: "2027-01-06",
 }), { status: "booked", date: "2027-01-06" });
 
-// --- someone else's name alone (no hide-word, no 'cainan') also defaults to booked ---
+// --- someone else's name alone (no hide-word, no 'cainan', no venue word) also defaults to booked ---
 check("a stranger's name alone defaults to booked", filterForPublic({
   title: "Sarah & Tom",
   date: "2027-01-07",
 }), { status: "booked", date: "2027-01-07" });
+
+// --- a bare venue name, with no 'cainan', shows in full via the venue-word list ---
+check("a bare known-venue title shows in full even without 'cainan'", filterForPublic({
+  title: "The Grand Hotel",
+  time: "8PM",
+  date: "2027-01-10",
+}), { status: "confirmed", date: "2027-01-10", venue: "The Grand Hotel", time: "8PM" });
+
+// --- a hide-word still wins even when a venue word is also in the title ---
+check("hide-keyword beats a venue word in the same title", filterForPublic({
+  title: "Wedding at The Grand Hotel",
+  date: "2027-01-11",
+}), { status: "booked", date: "2027-01-11" });
 
 // --- a dollar figure in the title or location is always stripped out ---
 check("dollar figure stripped from a shown venue title", filterForPublic({

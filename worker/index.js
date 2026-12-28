@@ -32,9 +32,12 @@
  *   1. Google Calendar visibility is set to Private/Confidential -> BOOKED.
  *   2. Title contains any "always hide" word (see HIDE_KEYWORDS below:
  *      wedding, corporate, christmas party, private, anniversary,
- *      engagement, birthday) -> BOOKED, even if "cainan" also appears.
- *   3. Title contains "cainan" (and no hide word matched) -> shown in full.
- *   4. Anything else (an unfamiliar title, a bare venue name, someone
+ *      engagement, birthday) -> BOOKED, even if "cainan" or a venue word
+ *      also appears.
+ *   3. Title contains "cainan", or a known venue word (see VENUE_KEYWORDS:
+ *      hotel, tavern, rsl, bar, club, hall, resort, cafe, local), and no
+ *      hide word matched -> shown in full.
+ *   4. Anything else (an unfamiliar title, an unrecognised venue, someone
  *      else's name with none of the above words) -> BOOKED by default.
  *      This is deliberately the cautious default: an unrecognised title
  *      stays hidden until confirmed, rather than risking a private
@@ -176,7 +179,7 @@ async function fetchAndFilterNextWeek(env) {
 }
 
 // Words that always mean "hide this one", wherever they appear in the
-// title, even alongside "cainan". Keep this list lowercase.
+// title, even alongside "cainan" or a known venue word. Keep lowercase.
 const HIDE_KEYWORDS = [
   "wedding",
   "corporate",
@@ -186,6 +189,13 @@ const HIDE_KEYWORDS = [
   "engagement",
   "birthday",
 ];
+
+// Venue-type words that, on their own (no "cainan" needed), are enough to
+// show a gig in full - these cover titles that are just the venue's own
+// name, which a hide-word wouldn't catch. Starting list only - new venues
+// Cainan plays regularly get added here as they come up at the Sunday
+// check, same as everything else this filter gets wrong at first.
+const VENUE_KEYWORDS = ["hotel", "tavern", "rsl", "bar", "club", "hall", "resort", "cafe", "local"];
 
 // Strips anything that looks like a dollar figure (a gig fee) out of
 // text before it's ever allowed into the public output - belt and
@@ -206,11 +216,13 @@ function filterForPublic(event) {
     HIDE_KEYWORDS.some((word) => title.includes(word));
 
   const mentionsCainan = title.includes("cainan");
+  const mentionsKnownVenue = VENUE_KEYWORDS.some((word) => title.includes(word));
 
-  // Shown in full only when it's a recognised "cainan" gig and nothing
-  // hid it; everything else - including an unfamiliar title we've never
-  // seen before - defaults to Booked until confirmed on Sunday.
-  const showInFull = mentionsCainan && !isPrivate;
+  // Shown in full when it's a recognised "cainan" gig or a recognised
+  // venue name, and nothing hid it; everything else - including an
+  // unfamiliar title we've never seen before - defaults to Booked until
+  // confirmed on Sunday.
+  const showInFull = (mentionsCainan || mentionsKnownVenue) && !isPrivate;
 
   if (!showInFull) {
     return { status: "booked", date: event.date };
