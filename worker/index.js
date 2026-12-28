@@ -75,13 +75,47 @@
  * Secrets this Worker needs (set these in the Cloudflare dashboard under
  * Workers & Pages -> cainan-website -> Settings -> Variables and Secrets -
  * never put these in a file that gets pushed to GitHub):
- *   ICS_URL      - the calendar's "Secret address in iCal format"
- *   ADMIN_TOKEN  - a private token only the Sunday check-in task knows;
- *                  protects /api/gigs/draft and /api/gigs/confirm
+ *   ICS_URL              - the calendar's "Secret address in iCal format"
+ *   ADMIN_TOKEN          - a private token only the Sunday check-in task
+ *                          knows; protects /api/gigs/draft, /api/gigs/confirm
+ *                          and the Instagram /refresh-now endpoint below
+ *   INSTAGRAM_APP_ID     - from your Meta app's Instagram > API setup with
+ *                          Instagram login page
+ *   INSTAGRAM_APP_SECRET - same page, right next to the App ID
  *
  * KV binding this Worker needs (Workers & Pages -> cainan-website ->
  * Settings -> Bindings -> KV Namespace), and declared in wrangler.jsonc:
  *   GIGS_KV
+ *
+ * ---------------------------------------------------------------------
+ * Instagram feed (original-music.html)
+ * ---------------------------------------------------------------------
+ * One-time setup (done once, by Cainan, following the step-by-step
+ * instructions given alongside this code - not something this comment
+ * needs to repeat):
+ *   1. Make sure @cainanofficial is a Professional (Business/Creator)
+ *      Instagram account.
+ *   2. Create a Meta app, add the Instagram product, and set the OAuth
+ *      redirect URI to this Worker's own /api/instagram/oauth-callback.
+ *   3. Set INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET as secrets here.
+ *   4. Visit the "embed URL" Meta's dashboard gives you - that sends you
+ *      to Instagram to authorise, then Instagram redirects back to
+ *      /api/instagram/oauth-callback?code=... on this Worker.
+ * From there, this Worker does everything itself:
+ *   - The callback exchanges that one-time code for a short-lived token,
+ *     then that for a 60-day long-lived token, and saves it to KV
+ *     (key "instagram_token": { access_token, obtained_at, user_id }).
+ *   - A daily cron (see the second entry in wrangler.jsonc's "crons")
+ *     refreshes that token well before it would ever expire (once it's
+ *     at least 45 days old - Instagram requires a token to be at least
+ *     24 hours old before it can be refreshed, so 45 is a safe margin
+ *     either side of that and the 60-day expiry), and re-fetches the
+ *     latest posts into KV (key "instagram_media").
+ *   - GET /api/instagram (public, no auth) serves that cached post list
+ *     to the page - nothing on this page ever calls Instagram directly.
+ * If the token is ever lost (password changed, app removed, etc.) the
+ * feed just quietly stops updating; redoing step 4 above reconnects it,
+ * no code changes needed.
  */
 
 const BRISBANE_OFFSET_MINUTES = 10 * 60; // Gold Coast/Brisbane is UTC+10, no daylight saving, all year.
@@ -123,6 +157,27 @@ export default {
         await rollPublishedWeeks(env);
         return jsonResponse({ ok: true, weeks: await readPublished(env) });
       }
+
+      if (url.pathname === "/api/instagram" && request.method === "GET") {
+        return await handlePublicInstagram(env);
+      }
+
+      // Where Instagram sends people back to after they authorise the app.
+      // This is the one route in this whole Worker that Instagram itself
+      // calls, not Cainan or the site - see the big comment above for the
+      // full one-time setup this is part of.
+      if (url.pathname === "/api/instagram/oauth-callback" && request.method === "GET") {
+        return await handleInstagramOauthCallback(url, env);
+      }
+
+      // Manual "do it now instead of waiting for the next cron tick" -
+      // same idea as /api/gigs/publish-now, used for testing the
+      // connection right after authorising.
+      if (url.pathname === "/api/instagram/refresh-now" && request.method === "POST") {
+        if (!isAuthorized(request, env)) return unauthorized();
+        const result = await refreshInstagramIfNeeded(env, { force: true });
+        return jsonResponse(result);
+      }
     } catch (err) {
       return jsonResponse({ error: "Internal error", detail: String(err && err.message ? err.message : err) }, 500);
     }
@@ -133,9 +188,14 @@ export default {
   },
 
   // Runs automatically on Cloudflare's own schedule - no session of any
-  // kind needs to be open for this to fire.
+  // kind needs to be open for this to fire. Two different schedules land
+  // here (see wrangler.jsonc), told apart by event.cron.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(rollPublishedWeeks(env));
+    if (event.cron === "0 15 * * SUN") {
+      ctx.waitUntil(rollPublishedWeeks(env));
+    } else {
+      ctx.waitUntil(refreshInstagramIfNeeded(env));
+    }
   },
 };
 
@@ -532,6 +592,143 @@ function unescapeIcsText(value) {
   return value.replace(/\\n/g, " ").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
 }
 
+// ---------------------------------------------------------------------
+// Instagram feed (see the big comment near the top of this file for the
+// full one-time setup this is part of)
+// ---------------------------------------------------------------------
+
+const INSTAGRAM_MEDIA_LIMIT = 6;
+const INSTAGRAM_REFRESH_AFTER_DAYS = 45; // well inside the 24h-minimum/60-day-maximum window
+
+async function readInstagramToken(env) {
+  const raw = await env.GIGS_KV.get("instagram_token");
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function writeInstagramToken(env, token) {
+  await env.GIGS_KV.put("instagram_token", JSON.stringify(token));
+}
+
+async function readInstagramMedia(env) {
+  const raw = await env.GIGS_KV.get("instagram_media");
+  return raw ? JSON.parse(raw) : { fetchedAt: null, items: [] };
+}
+
+async function handlePublicInstagram(env) {
+  const token = await readInstagramToken(env);
+  const media = await readInstagramMedia(env);
+  return jsonResponse({ connected: !!token, items: media.items || [] });
+}
+
+// Instagram sends the visitor here with a one-time ?code= right after
+// Cainan authorises the app. Exchange it for a short-lived token, then
+// immediately exchange THAT for a 60-day long-lived token, and save it.
+async function handleInstagramOauthCallback(url, env) {
+  const code = url.searchParams.get("code");
+  const oauthError = url.searchParams.get("error");
+  if (oauthError) {
+    return htmlResponse(`<p>Instagram said: ${escapeHtml(oauthError)}. Nothing was saved - try connecting again.</p>`, 400);
+  }
+  if (!code || !env.INSTAGRAM_APP_ID || !env.INSTAGRAM_APP_SECRET) {
+    return htmlResponse("<p>Missing code, or INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET aren't set yet - add those as secrets, then try connecting again.</p>", 400);
+  }
+
+  try {
+    const redirectUri = `${url.origin}/api/instagram/oauth-callback`;
+
+    // Code -> short-lived token (api.instagram.com, form-encoded POST).
+    const shortLivedForm = new URLSearchParams({
+      client_id: env.INSTAGRAM_APP_ID,
+      client_secret: env.INSTAGRAM_APP_SECRET,
+      grant_type: "authorization_code",
+      redirect_uri: redirectUri,
+      code: code.replace(/#_$/, ""), // Instagram sometimes appends a trailing #_
+    });
+    const shortLivedRes = await fetch("https://api.instagram.com/oauth/access_token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: shortLivedForm,
+    });
+    const shortLived = await shortLivedRes.json();
+    if (!shortLivedRes.ok || !shortLived.access_token) {
+      return htmlResponse(`<p>Instagram didn't accept that code: ${escapeHtml(JSON.stringify(shortLived))}. The link only works once, within an hour of being issued - try connecting again.</p>`, 400);
+    }
+
+    // Short-lived -> long-lived token (graph.instagram.com, GET).
+    const longLivedUrl = `https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=${encodeURIComponent(env.INSTAGRAM_APP_SECRET)}&access_token=${encodeURIComponent(shortLived.access_token)}`;
+    const longLivedRes = await fetch(longLivedUrl);
+    const longLived = await longLivedRes.json();
+    if (!longLivedRes.ok || !longLived.access_token) {
+      return htmlResponse(`<p>Got a short-lived token but couldn't exchange it for a long-lived one: ${escapeHtml(JSON.stringify(longLived))}.</p>`, 400);
+    }
+
+    await writeInstagramToken(env, {
+      access_token: longLived.access_token,
+      obtained_at: Date.now(),
+      user_id: shortLived.user_id,
+    });
+
+    // Pull posts in immediately, so the feed isn't empty until the next cron.
+    await refreshInstagramIfNeeded(env, { force: true, skipTokenRefresh: true });
+
+    return htmlResponse("<p>Instagram connected. Your feed will appear on the Original Music page shortly, and will keep itself up to date from here on its own - nothing else to do.</p>");
+  } catch (err) {
+    return htmlResponse(`<p>Something went wrong connecting Instagram: ${escapeHtml(String(err && err.message ? err.message : err))}</p>`, 500);
+  }
+}
+
+// Refreshes the stored token if it's due, and always re-fetches the
+// latest posts. Safe to call with no token saved yet - it just does
+// nothing and reports that back.
+async function refreshInstagramIfNeeded(env, { force = false, skipTokenRefresh = false } = {}) {
+  let token = await readInstagramToken(env);
+  if (!token || !token.access_token) {
+    return { ok: true, connected: false, note: "No Instagram token saved yet." };
+  }
+
+  if (!skipTokenRefresh) {
+    const ageDays = (Date.now() - (token.obtained_at || 0)) / (1000 * 60 * 60 * 24);
+    if (force || ageDays >= INSTAGRAM_REFRESH_AFTER_DAYS) {
+      try {
+        const refreshUrl = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token.access_token)}`;
+        const refreshRes = await fetch(refreshUrl);
+        const refreshed = await refreshRes.json();
+        if (refreshRes.ok && refreshed.access_token) {
+          token = { ...token, access_token: refreshed.access_token, obtained_at: Date.now() };
+          await writeInstagramToken(env, token);
+        }
+      } catch (err) {
+        // Keep using the existing token - it's still valid until it
+        // actually expires. The next cron tick just tries again.
+      }
+    }
+  }
+
+  try {
+    const mediaUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=${INSTAGRAM_MEDIA_LIMIT}&access_token=${encodeURIComponent(token.access_token)}`;
+    const mediaRes = await fetch(mediaUrl);
+    const mediaData = await mediaRes.json();
+    if (mediaRes.ok && Array.isArray(mediaData.data)) {
+      await env.GIGS_KV.put("instagram_media", JSON.stringify({ fetchedAt: Date.now(), items: mediaData.data }));
+      return { ok: true, connected: true, count: mediaData.data.length };
+    }
+    return { ok: false, connected: true, error: mediaData };
+  } catch (err) {
+    return { ok: false, connected: true, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function htmlResponse(body, status = 200) {
+  return new Response(
+    `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Instagram</title></head><body style="font-family:sans-serif;max-width:560px;margin:80px auto;padding:0 24px;">${body}</body></html>`,
+    { status, headers: { "content-type": "text/html; charset=utf-8" } }
+  );
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 // Exported only so this logic can be unit-tested directly with node; the
 // Workers runtime only uses the default export above.
 export {
@@ -550,4 +747,10 @@ export {
   displayLocation,
   stripCainanName,
   applyVenueRename,
+  handlePublicInstagram,
+  handleInstagramOauthCallback,
+  refreshInstagramIfNeeded,
+  readInstagramToken,
+  writeInstagramToken,
+  readInstagramMedia,
 };

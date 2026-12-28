@@ -15,6 +15,10 @@ import worker, {
   displayLocation,
   stripCainanName,
   applyVenueRename,
+  handlePublicInstagram,
+  handleInstagramOauthCallback,
+  refreshInstagramIfNeeded,
+  readInstagramToken,
 } from "./index.js";
 
 // A tiny in-memory stand-in for the real Cloudflare KV binding, just
@@ -398,6 +402,106 @@ check("UTC Z 09:00 -> 7PM Brisbane", parseDtValue(`${wedIcs}T090000Z`, []).time,
     "2026-12-28",
     "2027-01-25",
   ]);
+}
+
+// --- Instagram feed ---
+{
+  const realFetch = global.fetch;
+
+  // A tiny router for fake fetch responses, keyed by a snippet of the URL.
+  function stubFetch(routes) {
+    global.fetch = async (url) => {
+      const key = Object.keys(routes).find((k) => String(url).includes(k));
+      if (!key) throw new Error("Unexpected fetch call: " + url);
+      const r = routes[key];
+      return {
+        ok: r.ok !== false,
+        json: async () => r.body,
+      };
+    };
+  }
+
+  // No token saved yet -> public endpoint reports not connected, nothing crashes.
+  {
+    const kv = makeFakeKv({});
+    const env = { GIGS_KV: kv };
+    const res = await handlePublicInstagram(env);
+    const body = await res.json();
+    check("public Instagram endpoint with nothing connected yet", body, { connected: false, items: [] });
+
+    const refreshResult = await refreshInstagramIfNeeded(env);
+    check("refreshing with no token saved is a safe no-op", refreshResult, { ok: true, connected: false, note: "No Instagram token saved yet." });
+  }
+
+  // A fresh (recent) token: media gets fetched, token itself is left alone.
+  {
+    const kv = makeFakeKv({
+      instagram_token: JSON.stringify({ access_token: "tok-1", obtained_at: Date.now(), user_id: "123" }),
+    });
+    const env = { GIGS_KV: kv };
+    stubFetch({
+      "graph.instagram.com/me/media": { body: { data: [{ id: "a" }, { id: "b" }] } },
+    });
+    const result = await refreshInstagramIfNeeded(env);
+    check("refresh with a fresh token fetches media", result, { ok: true, connected: true, count: 2 });
+    const savedToken = await readInstagramToken(env);
+    check("a fresh token is left untouched (not refreshed yet)", savedToken.access_token, "tok-1");
+    const res = await handlePublicInstagram(env);
+    const body = await res.json();
+    check("public endpoint now reports connected with the fetched posts", body, {
+      connected: true,
+      items: [{ id: "a" }, { id: "b" }],
+    });
+  }
+
+  // An old (due-for-refresh) token: gets refreshed before fetching media.
+  {
+    const old = Date.now() - 50 * 24 * 60 * 60 * 1000; // 50 days old
+    const kv = makeFakeKv({
+      instagram_token: JSON.stringify({ access_token: "tok-old", obtained_at: old, user_id: "123" }),
+    });
+    const env = { GIGS_KV: kv };
+    stubFetch({
+      "graph.instagram.com/refresh_access_token": { body: { access_token: "tok-refreshed", expires_in: 5183944 } },
+      "graph.instagram.com/me/media": { body: { data: [{ id: "c" }] } },
+    });
+    await refreshInstagramIfNeeded(env);
+    const savedToken = await readInstagramToken(env);
+    check("a 50-day-old token gets refreshed", savedToken.access_token, "tok-refreshed");
+  }
+
+  // Full OAuth callback: code -> short-lived -> long-lived -> saved, media pulled in immediately.
+  {
+    const kv = makeFakeKv({});
+    const env = { GIGS_KV: kv, INSTAGRAM_APP_ID: "app-id", INSTAGRAM_APP_SECRET: "app-secret" };
+    stubFetch({
+      "api.instagram.com/oauth/access_token": { body: { access_token: "short-lived", user_id: "123" } },
+      "graph.instagram.com/access_token": { body: { access_token: "long-lived", expires_in: 5183944 } },
+      "graph.instagram.com/me/media": { body: { data: [{ id: "d" }] } },
+    });
+    const url = new URL("https://cainan-website.example.com/api/instagram/oauth-callback?code=one-time-code");
+    const res = await handleInstagramOauthCallback(url, env);
+    check("oauth callback succeeds", res.status, 200);
+    const savedToken = await readInstagramToken(env);
+    check("oauth callback saves the exchanged long-lived token", savedToken.access_token, "long-lived");
+    const publicRes = await handlePublicInstagram(env);
+    const publicBody = await publicRes.json();
+    check("oauth callback also pulls media in immediately, not just on the next cron", publicBody, {
+      connected: true,
+      items: [{ id: "d" }],
+    });
+  }
+
+  // Missing app credentials -> clear error, nothing saved.
+  {
+    const kv = makeFakeKv({});
+    const env = { GIGS_KV: kv }; // no INSTAGRAM_APP_ID / SECRET set
+    const url = new URL("https://cainan-website.example.com/api/instagram/oauth-callback?code=abc");
+    const res = await handleInstagramOauthCallback(url, env);
+    check("oauth callback without app credentials fails clearly instead of crashing", res.status, 400);
+  }
+
+  global.fetch = realFetch;
 }
 
 console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) FAILED.`);

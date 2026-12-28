@@ -14,7 +14,10 @@
   ],
   "triggers": {
     // 0 15 * * SUN = every Sunday at 15:00 UTC = Monday 1:00am Gold Coast
-    // time (Brisbane is UTC+10 all year, no daylight saving).
-    "crons": ["0 15 * * SUN"]
+    // time (Brisbane is UTC+10 all year, no daylight saving) - rolls the
+    // gigs calendar forward.
+    // 0 20 * * *   = every day at 20:00 UTC = 6:00am Gold Coast time -
+    // keeps the Instagram feed's token fresh and its posts up to date.
+    "crons": ["0 15 * * SUN", "0 20 * * *"]
   }
 }
