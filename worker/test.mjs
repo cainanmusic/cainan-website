@@ -14,6 +14,7 @@ import worker, {
   extractVenue,
   displayLocation,
   stripCainanName,
+  applyVenueRename,
 } from "./index.js";
 
 // A tiny in-memory stand-in for the real Cloudflare KV binding, just
@@ -184,6 +185,20 @@ check("hide-keyword beats a venue word in the same title", filterForPublic({
   title: "Wedding at The Grand Hotel",
   date: "2027-01-11",
 }), { status: "booked", date: "2027-01-11" });
+
+// --- a venue rename always overrides whatever the calendar/location
+// actually calls the place, however the venue name was reached (here,
+// via the location field's first segment) ---
+check("applyVenueRename shortens the long name to how Cainan actually refers to it", applyVenueRename("North Burleigh Surf Life Saving Supporters Club"), "North Burleigh Surf Club");
+check("applyVenueRename matches case-insensitively", applyVenueRename("north burleigh surf life saving supporters club"), "North Burleigh Surf Club");
+check("applyVenueRename leaves an unrelated venue name untouched", applyVenueRename("Local Burleigh"), "Local Burleigh");
+check("a renamed venue comes out of the full filter pipeline already shortened", filterForPublic({
+  title: "Cainan Russell Solo",
+  location: "North Burleigh Surf Life Saving Supporters Club, 293 The Esplanade, Miami QLD 4220, Australia",
+  time: "5PM",
+  endTime: "8PM",
+  date: "2027-01-22",
+}), { status: "confirmed", date: "2027-01-22", venue: "North Burleigh Surf Club", time: "5PM-8PM", location: "293 The Esplanade, Miami QLD 4220" });
 
 // --- Cainan's real examples: venue name + time range extraction,
 // his own name stripped out entirely, country suffix dropped ---

@@ -280,6 +280,19 @@ const HIDE_KEYWORDS = [
 // check, same as everything else this filter gets wrong at first.
 const VENUE_KEYWORDS = ["hotel", "tavern", "rsl", "bar", "club", "hall", "resort", "cafe", "local"];
 
+// Venue names to always show differently from whatever the calendar/location
+// actually says - for whenever the real name is longer or more formal than
+// how Cainan actually refers to the place. Matched case-insensitively
+// against the extracted venue name; add more of these as they come up.
+const VENUE_RENAMES = {
+  "north burleigh surf life saving supporters club": "North Burleigh Surf Club",
+};
+
+function applyVenueRename(venue) {
+  const rename = VENUE_RENAMES[venue.trim().toLowerCase()];
+  return rename || venue;
+}
+
 // Strips anything that looks like a dollar figure (a gig fee) out of
 // text before it's ever allowed into the public output - belt and
 // braces, in case a title or location ever has a fee typed into it.
@@ -373,7 +386,7 @@ function filterForPublic(event) {
   const out = {
     status: "confirmed",
     date: event.date,
-    venue: stripMoney(venue),
+    venue: applyVenueRename(stripMoney(venue)),
   };
   if (event.time) {
     out.time = stripMoney(event.endTime ? `${event.time}-${event.endTime}` : event.time);
@@ -536,4 +549,5 @@ export {
   extractVenue,
   displayLocation,
   stripCainanName,
+  applyVenueRename,
 };
