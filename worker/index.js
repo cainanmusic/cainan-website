@@ -77,7 +77,10 @@ export default {
 
       if (url.pathname === "/api/gigs/draft" && request.method === "GET") {
         if (!isAuthorized(request, env)) return unauthorized();
-        return await handleDraft(env);
+        // Optional ?from=YYYY-MM-DD lets us check a specific 7-day window
+        // while testing, instead of only ever the automatic "next Monday"
+        // week the real Sunday check-in uses.
+        return await handleDraft(env, url.searchParams.get("from"));
       }
 
       if (url.pathname === "/api/gigs/confirm" && request.method === "POST") {
@@ -123,8 +126,11 @@ async function handlePublicGigs(env) {
   return jsonResponse(data);
 }
 
-async function handleDraft(env) {
-  const data = await fetchAndFilterNextWeek(env);
+async function handleDraft(env, fromOverride) {
+  if (fromOverride && !/^\d{4}-\d{2}-\d{2}$/.test(fromOverride)) {
+    return jsonResponse({ error: "from must be YYYY-MM-DD" }, 400);
+  }
+  const data = await fetchAndFilterNextWeek(env, fromOverride);
   return jsonResponse(data);
 }
 
@@ -159,7 +165,7 @@ async function publishConfirmedWeek(env) {
 // Calendar fetching + iCal parsing + the privacy filter
 // ---------------------------------------------------------------------
 
-async function fetchAndFilterNextWeek(env) {
+async function fetchAndFilterNextWeek(env, fromOverride) {
   if (!env.ICS_URL) {
     throw new Error("ICS_URL secret is not set");
   }
@@ -170,7 +176,7 @@ async function fetchAndFilterNextWeek(env) {
   const text = await res.text();
   const events = parseIcs(text);
 
-  const { start, end } = nextWeekWindowBrisbane();
+  const { start, end } = fromOverride ? sevenDayWindowFrom(fromOverride) : nextWeekWindowBrisbane();
   const inWindow = events.filter((e) => e.date && e.date >= start && e.date <= end);
   inWindow.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
 
@@ -253,6 +259,15 @@ function nextWeekWindowBrisbane() {
 
 function toDateString(d) {
   return d.toISOString().slice(0, 10);
+}
+
+// A plain 7-day window starting on the given YYYY-MM-DD, for testing
+// against a specific week on demand (doesn't need to be a Monday).
+function sevenDayWindowFrom(startStr) {
+  const start = new Date(startStr + "T00:00:00Z");
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  return { start: toDateString(start), end: toDateString(end) };
 }
 
 // A small, dependency-free parser for the subset of iCalendar that Google
