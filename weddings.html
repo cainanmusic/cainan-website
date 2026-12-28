@@ -371,11 +371,8 @@
       </div>
       </div>
       <div class="testimonial-toggle-row">
-        <button type="button" class="btn-handwritten" id="testimonialToggle">
-          Show All Reviews
-          <svg class="underline" viewBox="0 0 224 16" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M18,6 C 10,4 4,7 6,9 C 10,11 40,5 66,7.5 C 96,10 120,3 148,6.5 C 172,9 194,4 214,7" stroke-width="1.5"/>
-          </svg>
+        <button type="button" class="btn btn-solid" id="testimonialToggle">
+          Show All Reviews <span class="arrow">&darr;</span>
         </button>
       </div>
     </div>
@@ -734,7 +731,7 @@
     });
   })();
 
-  // ---------- Reviews: collapse to the bottom of the Lysiane card, "Show All Reviews" expands ----------
+  // ---------- Reviews: collapse to the bottom of the Lysiane card, "Show All Reviews" expands, "Show Less" collapses back ----------
   (function () {
     var collapse = document.getElementById('testimonialCollapse');
     var fold = document.getElementById('testimonialFold');
@@ -742,23 +739,50 @@
     if (!collapse || !fold || !toggle) return;
     var expanded = false;
 
-    function setCollapsedHeight() {
-      if (expanded) return;
+    function collapsedHeight() {
       var gridTop = collapse.getBoundingClientRect().top;
       var foldBottom = fold.getBoundingClientRect().bottom;
-      collapse.style.maxHeight = Math.ceil(foldBottom - gridTop) + 'px';
+      return Math.ceil(foldBottom - gridTop);
+    }
+
+    function setCollapsedHeight() {
+      if (expanded) return;
+      collapse.style.maxHeight = collapsedHeight() + 'px';
     }
 
     setCollapsedHeight();
     window.addEventListener('load', setCollapsedHeight);
     window.addEventListener('resize', setCollapsedHeight);
 
-    toggle.addEventListener('click', function () {
+    function expand() {
       expanded = true;
       collapse.classList.add('expanded');
       collapse.style.maxHeight = collapse.scrollHeight + 'px';
-      toggle.closest('.testimonial-toggle-row').style.display = 'none';
-      window.setTimeout(function () { collapse.style.maxHeight = 'none'; }, 500);
+      window.setTimeout(function () { if (expanded) collapse.style.maxHeight = 'none'; }, 500);
+      toggle.classList.remove('btn-solid');
+      toggle.classList.add('btn-outline-light');
+      toggle.innerHTML = 'Show Less <span class="arrow">&uarr;</span>';
+    }
+
+    function collapseBack() {
+      // Lock in the current (full) height first so the shrink has a
+      // starting pixel value to transition from, rather than jumping
+      // straight from "none" to the collapsed height.
+      collapse.style.maxHeight = collapse.scrollHeight + 'px';
+      collapse.offsetHeight; // force reflow
+      expanded = false;
+      collapse.classList.remove('expanded');
+      collapse.style.maxHeight = collapsedHeight() + 'px';
+      toggle.classList.remove('btn-outline-light');
+      toggle.classList.add('btn-solid');
+      toggle.innerHTML = 'Show All Reviews <span class="arrow">&darr;</span>';
+      window.setTimeout(function () {
+        toggle.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+
+    toggle.addEventListener('click', function () {
+      if (expanded) { collapseBack(); } else { expand(); }
     });
   })();
 
