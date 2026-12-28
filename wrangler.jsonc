@@ -13,8 +13,8 @@
     }
   ],
   "triggers": {
-    // 0 15 * * 0 = every Sunday at 15:00 UTC = Monday 1:00am Gold Coast
+    // 0 15 * * SUN = every Sunday at 15:00 UTC = Monday 1:00am Gold Coast
     // time (Brisbane is UTC+10 all year, no daylight saving).
-    "crons": ["0 15 * * 0"]
+    "crons": ["0 15 * * SUN"]
   }
 }

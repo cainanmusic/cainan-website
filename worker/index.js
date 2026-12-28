@@ -84,9 +84,15 @@ export default {
 };
 
 function isAuthorized(request, env) {
+  if (!env.ADMIN_TOKEN) return false;
   const header = request.headers.get("Authorization") || "";
-  const expected = `Bearer ${env.ADMIN_TOKEN}`;
-  return env.ADMIN_TOKEN && header === expected;
+  if (header === `Bearer ${env.ADMIN_TOKEN}`) return true;
+  // TEMP: also accept ?token=... so this can be checked from a plain
+  // browser during initial setup, since a browser address bar can't send
+  // a custom header. Remove this once the draft endpoint has been
+  // confirmed working against the real calendar.
+  const url = new URL(request.url);
+  return url.searchParams.get("token") === env.ADMIN_TOKEN;
 }
 
 function unauthorized() {
