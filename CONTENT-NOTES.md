@@ -305,19 +305,31 @@ should follow these without needing to be told again.
     form's dropdown (data-package attribute on each card, read by JS,
     matched against the form's `<select name="package">` option values:
     `2-hour` / `3-hour` / `full-event`).
-    The middle "3 Hour Set" card is permanently (not just on hover) scaled
-    up only slightly (`scale(1.025)`, hover `scale(1.06)`, after an earlier
-    pass at ~6%/9.5% was tried and found too big) via
-    `.package-card.featured`, which lives inside its own
-    `.package-featured-wrap` div together with its handwritten callout as a
-    *sibling*, not a child, of the card. This decoupling is deliberate: it
-    lets the card keep a normal centered transform-origin, so scaling it up
-    makes it overhang its neighbours evenly top and bottom (matching the
-    outline.global reference), while the callout's own absolute position
-    (relative to the wrap) is never dragged around by the card's transform.
+    The middle "3 Hour Set" card ends up only a touch taller than the
+    other two, but this is no longer done with a transform scale (several
+    scale values were tried, from 1.06/1.095 down to 1.025/1.06, and all
+    read as too big once Cainan compared them against a size he marked up
+    by hand on a screenshot). `.package-card.featured` now sits at
+    `transform: scale(1)` (only growing on hover, to `scale(1.06)`) and
+    the size difference comes entirely from its own padding and content:
+    it has one more bullet point than the other two cards (which makes it
+    naturally taller even with identical padding), and its padding was
+    then tightened below the other cards' (`22px 26px` vs `32px 28px`,
+    plus a smaller gap between bullet points and a smaller margin under
+    the description) specifically to claw back most of that natural
+    height difference, landing on "just a touch bigger" rather than
+    "clearly bigger". If this ever needs revisiting, don't reach for the
+    transform scale again, adjust the featured card's own padding/spacing
+    instead, that's the lever that actually controls its size now.
+    The featured card lives inside its own `.package-featured-wrap` div
+    together with its handwritten callout as a *sibling*, not a child, of
+    the card. This decoupling is deliberate: it lets the card keep a
+    normal centered transform-origin, so its hover-scale grows evenly in
+    all directions rather than dragging the callout out of position, and
     `.package-grid` has `align-items: center` so the three cards (of
-    different natural heights) line up on their vertical centre, which is
-    what makes the even overhang work.
+    different natural heights) line up on their vertical centre, letting
+    the featured card overhang its neighbours evenly top and bottom
+    (matching the outline.global reference) rather than only downward.
     The old white "Most Popular" pill badge was replaced with a Reenie
     Beanie handwritten `.package-callout`: on desktop, white text ("Most
     Popular", tilted) sitting above a white hand-drawn curved SVG arrow
@@ -351,3 +363,6 @@ should follow these without needing to be told again.
     2026-12-28 (hero, event types, 8-photo bento gallery with lightbox,
     3 video placeholders, 3 pricing packages with click-to-enquire, a
     package-aware quick enquiry form, 7-question FAQ).
+  - The "which areas do you cover" FAQ answer now also lists Northern NSW,
+    alongside Gold Coast, Brisbane, the Sunshine Coast and Toowoomba
+    (2026-12-28).

@@ -932,10 +932,12 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .package-card.featured {
   background: var(--color-red);
   border-color: var(--color-red);
-  padding: 40px 32px;
-  transform: scale(1.025);
+  padding: 22px 26px;
+  transform: scale(1);
   z-index: 1;
 }
+.package-card.featured .package-desc { margin-bottom: 14px; }
+.package-card.featured .package-pills { gap: 8px; margin-bottom: 18px; }
 .package-card.featured:hover,
 .package-card.featured:focus-visible {
   transform: scale(1.06);
