@@ -8,7 +8,9 @@ import {
   addDays,
   WEEK_COUNT,
   readPublished,
+  readConfirmed,
   rollPublishedWeeks,
+  handleConfirm,
   extractVenue,
   displayLocation,
   stripCainanName,
@@ -298,6 +300,50 @@ check("UTC Z 09:00 -> 7PM Brisbane", parseDtValue(`${wedIcs}T090000Z`, []).time,
   const result = await readPublished(env);
   check("re-confirming the same week replaces it rather than duplicating it", result, [
     { weekOf: "2027-01-04", days: [{ status: "confirmed", date: "2027-01-05", venue: "Corrected" }] },
+  ]);
+}
+
+// --- regression: a leftover non-array "confirmed" value (the old,
+// pre-rolling-4-week shape was a single { weekOf, days } object, not an
+// array) must never crash a confirm or a rollover - it should just be
+// treated as if nothing was queued. This is exactly what broke the real
+// site: a POST to /api/gigs/confirm came back "existing.filter is not a
+// function" because of stale data left over from before the rebuild. ---
+{
+  const kv = makeFakeKv({ confirmed: JSON.stringify({ weekOf: "2026-12-07", days: [] }) });
+  const env = { GIGS_KV: kv };
+  const result = await readConfirmed(env);
+  check("readConfirmed treats a leftover non-array value as empty, not a crash", result, []);
+}
+
+{
+  const kv = makeFakeKv({ confirmed: JSON.stringify({ weekOf: "2026-12-07", days: [] }) });
+  const env = { GIGS_KV: kv };
+  const request = {
+    json: async () => ({ weeks: [{ weekOf: "2027-01-25", days: [{ status: "booked", date: "2027-01-26" }] }] }),
+  };
+  const response = await handleConfirm(request, env);
+  const body = await response.json();
+  check("confirming against a leftover non-array 'confirmed' value succeeds instead of erroring", body.ok, true);
+  check("the new week is queued correctly despite the stale leftover data", body.queued, [
+    { weekOf: "2027-01-25", days: [{ status: "booked", date: "2027-01-26" }] },
+  ]);
+}
+
+{
+  const published = [{ weekOf: "2026-12-28", days: [] }];
+  // Leftover non-array junk in "confirmed" from before the rebuild.
+  const kv = makeFakeKv({
+    published: JSON.stringify(published),
+    confirmed: JSON.stringify({ weekOf: "2026-12-07", days: [] }),
+  });
+  const env = { GIGS_KV: kv };
+  // Nothing should throw, and since nothing *valid* was confirmed, the
+  // still-current published week should simply be carried forward.
+  await rollPublishedWeeks(env, new Date("2026-12-28T01:00:00Z"));
+  const result = await readPublished(env);
+  check("rollover survives a leftover non-array 'confirmed' value without crashing", result.map((w) => w.weekOf), [
+    "2026-12-28",
   ]);
 }
 

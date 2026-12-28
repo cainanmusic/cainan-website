@@ -152,6 +152,17 @@ async function readPublished(env) {
   return Array.isArray(weeks) ? weeks : [];
 }
 
+// Same defensive shape-guard as readPublished: the "confirmed" key used to
+// hold a single { weekOf, days } object (before the rolling 4-week
+// rebuild). Anything left over from that older shape, or any other bad
+// data, must never crash a confirm or a Monday rollover - just treat it
+// as empty.
+async function readConfirmed(env) {
+  const raw = await env.GIGS_KV.get("confirmed");
+  const weeks = raw ? JSON.parse(raw) : [];
+  return Array.isArray(weeks) ? weeks : [];
+}
+
 async function handlePublicGigs(env) {
   const weeks = await readPublished(env);
   return jsonResponse({ weeks });
@@ -187,8 +198,7 @@ async function handleConfirm(request, env) {
   // Queue these for Monday's publish, replacing any already-queued week
   // with the same weekOf (so re-confirming / correcting before Monday
   // just overwrites, rather than duplicating).
-  const existingRaw = await env.GIGS_KV.get("confirmed");
-  const existing = existingRaw ? JSON.parse(existingRaw) : [];
+  const existing = await readConfirmed(env);
   const weekOfs = new Set(weeks.map((w) => w.weekOf));
   const merged = existing.filter((w) => !weekOfs.has(w.weekOf)).concat(weeks);
   merged.sort((a, b) => a.weekOf.localeCompare(b.weekOf));
@@ -207,8 +217,7 @@ async function rollPublishedWeeks(env, referenceDate = new Date()) {
   const published = await readPublished(env);
   const stillCurrent = published.filter((w) => addDays(w.weekOf, 6) >= today);
 
-  const confirmedRaw = await env.GIGS_KV.get("confirmed");
-  const confirmed = confirmedRaw ? JSON.parse(confirmedRaw) : [];
+  const confirmed = await readConfirmed(env);
 
   const confirmedWeekOfs = new Set(confirmed.map((w) => w.weekOf));
   const merged = stillCurrent.filter((w) => !confirmedWeekOfs.has(w.weekOf)).concat(confirmed);
@@ -510,7 +519,9 @@ export {
   addDays,
   WEEK_COUNT,
   readPublished,
+  readConfirmed,
   rollPublishedWeeks,
+  handleConfirm,
   extractVenue,
   displayLocation,
   stripCainanName,
