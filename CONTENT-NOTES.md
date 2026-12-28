@@ -466,3 +466,29 @@ should follow these without needing to be told again.
     same interaction as events.html.
   - weddings.html is considered feature-complete and was pushed live
     2026-12-29.
+  - Packages section revision (2026-12-29): intro paragraph no longer
+    leads with pricing/travel exclusions (was reading as negative);
+    each package's pricing note now reads "Starting price for 2027
+    packages[, includes DJ]." instead of "2027 packages start from this
+    price"; the line under the grid now reads "Package prices exclude
+    travel costs, where applicable." (moved from a song-learning
+    disclaimer, which already lives in the about section's closing
+    note, so nothing was lost). "Spin It DJs" in the Full Day package's
+    pill is now a real link to spinitdjs.com/weddings.html, opens in a
+    new tab (`target="_blank" rel="noopener"`); the package-card click
+    handler (jumps to the enquiry form) has an `e.target.closest('a')`
+    guard so clicking the link doesn't also fire that behaviour. All
+    three package cards are now equal height regardless of how many
+    pills each has (`.package-grid` uses `align-items: stretch`,
+    `.package-featured-wrap` and `.package-card.featured` use flex so
+    the middle card fills the stretched row height; `.package-pills`
+    already had `flex:1`, which pushes price/note to the same baseline
+    across all three cards).
+  - Bullet marker (2026-12-29): the plain red "+" character bullet on
+    `.package-pills li` was replaced with a small hand-drawn red
+    "play"-triangle icon (SVG via a `background-image` data URI on
+    `::before`, white stroke variant on the red "featured" card), same
+    footprint as the old "+". This is now the site's standard list
+    marker going forward - reuse this `::before` pattern (just swap the
+    stroke color in the data URI) for any future bulleted list instead
+    of a text-character bullet.

@@ -907,7 +907,7 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .package-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  align-items: center;
+  align-items: stretch;
   gap: 28px;
   margin-top: 96px;
 }
@@ -935,13 +935,14 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
    card's own scale transform. Centered transform-origin lets the card
    overhang evenly above and below its neighbours, rather than only
    growing downward. */
-.package-featured-wrap { position: relative; }
+.package-featured-wrap { position: relative; display: flex; }
 .package-card.featured {
   background: var(--color-red);
   border-color: var(--color-red);
   padding: 22px 26px;
   transform: scale(1);
   z-index: 1;
+  flex: 1;
 }
 .package-card.featured .package-desc { margin-bottom: 14px; }
 .package-card.featured .package-pills { gap: 8px; margin-bottom: 18px; }
@@ -1031,14 +1032,24 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   padding-left: 20px;
   position: relative;
 }
+/* Hand-drawn "play" triangle bullet. This is the site's standard list
+   marker going forward, replacing the old plain "+" character - reuse
+   this ::before pattern (swapping the stroke color in the data URI) for
+   any future bulleted list rather than a text-character bullet. */
 .package-pills li::before {
-  content: "+";
+  content: "";
   position: absolute;
   left: 0;
-  color: var(--color-red-bright);
-  font-weight: 700;
+  top: 0.2em;
+  width: 13px;
+  height: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A0000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 4.4 C 7.1 4.4 7 4.7 7 5 L 6.9 18.7 C 6.9 19.1 7.2 19.3 7.5 19.1 L 18.2 12.3 C 18.6 12 18.6 11.6 18.2 11.3 L 7.5 4.5 C 7.5 4.5 7.4 4.4 7.4 4.4 Z'/%3E%3Cpath d='M6.6 19.6 C 6.5 20 6.4 20.4 6.3 20.7'/%3E%3C/svg%3E") no-repeat center / contain;
 }
-.package-card.featured .package-pills li::before { color: var(--color-white); }
+.package-card.featured .package-pills li::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 4.4 C 7.1 4.4 7 4.7 7 5 L 6.9 18.7 C 6.9 19.1 7.2 19.3 7.5 19.1 L 18.2 12.3 C 18.6 12 18.6 11.6 18.2 11.3 L 7.5 4.5 C 7.5 4.5 7.4 4.4 7.4 4.4 Z'/%3E%3Cpath d='M6.6 19.6 C 6.5 20 6.4 20.4 6.3 20.7'/%3E%3C/svg%3E");
+}
+.package-pills a { text-decoration: underline; text-underline-offset: 2px; }
+.package-pills a:hover { color: var(--color-red-bright); }
 .package-price {
   font-family: var(--font-heading);
   font-style: italic;

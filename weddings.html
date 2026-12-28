@@ -141,9 +141,9 @@
       <div class="section-intro">
         <span class="accent">[ packages ]</span>
         <h2>Find Your Fit</h2>
-        <p>2027 pricing below, prices exclude travel. Every wedding is
-           different though, so I also put together custom packages. Get in
-           touch with your venue and timing for a personalised quote.</p>
+        <p>Packages below. Every wedding is different though, so I'm happy
+           to discuss your day and see what would be the best fit before
+           making a personalised quote.</p>
       </div>
 
       <div class="package-grid">
@@ -164,7 +164,7 @@
               <li>Aisle, signing and recessional songs included</li>
             </ul>
             <p class="package-price">$660<span> AUD</span></p>
-            <p class="package-note">2027 packages start from this price.</p>
+            <p class="package-note">Starting price for 2027 packages.</p>
           </div>
         </div>
 
@@ -192,7 +192,7 @@
                 <li>2 hours of canape music</li>
               </ul>
               <p class="package-price">$1,100<span> AUD</span></p>
-              <p class="package-note">2027 packages start from this price.</p>
+              <p class="package-note">Starting price for 2027 packages.</p>
             </div>
           </div>
         </div>
@@ -210,19 +210,18 @@
             <p class="package-desc">Everything covered, ceremony through to the last dance, DJ included.</p>
             <ul class="package-pills">
               <li>Everything in Ceremony &amp; Canapes, up to 3 hours of canape music</li>
-              <li>Professional DJ for dinner, speeches and your first dance (via Spin It DJs)</li>
+              <li>Professional DJ for dinner, speeches and your first dance (via <a href="https://spinitdjs.com/weddings.html" target="_blank" rel="noopener">Spin It DJs</a>)</li>
               <li>Sound system, dance floor lighting and unlimited requests</li>
             </ul>
             <p class="package-price">$2,500<span> AUD</span></p>
-            <p class="package-note">2027 packages start from this price, includes DJ.</p>
+            <p class="package-note">Starting price for 2027 packages, includes DJ.</p>
           </div>
         </div>
 
       </div>
 
       <p class="package-foot">
-        Learning your aisle, signing, first dance or recessional song is
-        always included in package pricing.
+        Package prices exclude travel costs, where applicable.
       </p>
       <div class="package-foot-cta">
         <a href="#weddingEnquiry" class="btn btn-solid">Check Availability <span class="arrow">&rarr;</span></a>
@@ -711,8 +710,12 @@
     }
 
     cards.forEach(function (card) {
-      card.addEventListener('click', function () { selectPackage(card.dataset.package); });
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        selectPackage(card.dataset.package);
+      });
       card.addEventListener('keydown', function (e) {
+        if (e.target.closest('a')) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           selectPackage(card.dataset.package);
