@@ -1457,6 +1457,41 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   .wedding-testimonials .testimonial-grid { column-count: 1; }
 }
 
+/* "Show All Reviews" collapse: JS measures the real rendered height down
+   to #testimonialFold (the Lysiane card) and sets max-height on this
+   wrapper to match, so the fold line stays accurate across breakpoints
+   without hard-coded pixel values - see the script block near the end of
+   the page. A soft fade (rather than a hard cut) covers the rare case
+   where a shorter column gets clipped mid-card at some screen width. */
+.testimonial-collapse {
+  position: relative;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+}
+.testimonial-collapse::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(20, 20, 21, 0), var(--color-near-black));
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.testimonial-collapse.expanded::after { opacity: 0; }
+.testimonial-toggle-row { text-align: center; margin-top: 40px; }
+.testimonial-toggle-row button.btn-handwritten {
+  background: none;
+  border: none;
+  padding: 0 0 12px;
+  margin: 0;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-accent);
+  font-size: 2.3rem;
+}
+
 /* ---------- Venues ---------- */
 .venues-section { padding: 0 0 100px; }
 .venue-groups {

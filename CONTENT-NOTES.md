@@ -492,3 +492,32 @@ should follow these without needing to be told again.
     marker going forward - reuse this `::before` pattern (just swap the
     stroke color in the data URI) for any future bulleted list instead
     of a text-character bullet.
+  - Reviews "Show All" collapse (2026-12-29): modelled on outline.global's
+    academy page reviews section, which keeps every review in the HTML
+    from the start (good for SEO) and just clips it visually with a
+    fixed-height, overflow-hidden wrapper until a button removes the
+    limit - not pagination or lazy-loading. Outline manually split their
+    reviews into fixed columns so they could control exactly where the
+    cut falls; our masonry wall auto-balances columns instead (so new
+    reviews can still just be slotted in as another `.testimonial-card`,
+    no manual column bookkeeping needed), so the cut can't be a
+    hard-coded pixel value. Instead `#testimonialCollapse` wraps
+    `.testimonial-grid`, the Lysiane card carries `id="testimonialFold"`,
+    and a script (near the end of the page, by the other wedding-page
+    JS) measures the real rendered height down to the bottom of that
+    card on load/resize and sets `max-height` to match, so the fold stays
+    accurate across breakpoints and column counts. A ~36px bottom fade
+    (not a hard line like outline's) covers the rare case where a
+    shorter column gets clipped mid-card at some screen width - keep
+    this fade short; making it taller eats into the Lysiane card itself
+    rather than just the overflow below it. "Show All Reviews" is a
+    `.btn-handwritten` button (first real usage of that existing,
+    previously-unused component); note a plain `<button>` needs its
+    native chrome reset (background/border/padding) since that class
+    was designed for an `<a>`. Clicking it sets `max-height` to the full
+    `scrollHeight`, then to `none` after the transition so late-loading
+    content can't get re-clipped.
+  - If/when new wedding reviews come in: just add another
+    `.testimonial-card` anywhere in `.testimonial-grid` (before or after
+    the Lysiane/`#testimonialFold` card) - the collapse height
+    recalculates on load automatically, nothing else to update.

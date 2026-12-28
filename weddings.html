@@ -311,6 +311,7 @@
         <span class="accent">[ reviews ]</span>
         <h2>What Couples Say</h2>
       </div>
+      <div class="testimonial-collapse" id="testimonialCollapse">
       <div class="testimonial-grid">
 
         <div class="testimonial-card">
@@ -337,7 +338,7 @@
           <p class="attribution">Bianca</p>
         </div>
 
-        <div class="testimonial-card">
+        <div class="testimonial-card" id="testimonialFold">
           <p class="testimonial-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</p>
           <p class="quote">"Cainan was our wedding musician and one of the highlights of the day for us and our guests. Not only is he an incredibly talented artist, he was very accommodating and professional before and during the event, making the whole experience stress free! Thanks Cainan for making us and our guests dance before the dancefloor was even officially open."</p>
           <p class="attribution">Lysiane</p>
@@ -367,6 +368,15 @@
           <p class="attribution">Tyler</p>
         </div>
 
+      </div>
+      </div>
+      <div class="testimonial-toggle-row">
+        <button type="button" class="btn-handwritten" id="testimonialToggle">
+          Show All Reviews
+          <svg class="underline" viewBox="0 0 224 16" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M18,6 C 10,4 4,7 6,9 C 10,11 40,5 66,7.5 C 96,10 120,3 148,6.5 C 172,9 194,4 214,7" stroke-width="1.5"/>
+          </svg>
+        </button>
       </div>
     </div>
   </section>
@@ -721,6 +731,34 @@
           selectPackage(card.dataset.package);
         }
       });
+    });
+  })();
+
+  // ---------- Reviews: collapse to the bottom of the Lysiane card, "Show All Reviews" expands ----------
+  (function () {
+    var collapse = document.getElementById('testimonialCollapse');
+    var fold = document.getElementById('testimonialFold');
+    var toggle = document.getElementById('testimonialToggle');
+    if (!collapse || !fold || !toggle) return;
+    var expanded = false;
+
+    function setCollapsedHeight() {
+      if (expanded) return;
+      var gridTop = collapse.getBoundingClientRect().top;
+      var foldBottom = fold.getBoundingClientRect().bottom;
+      collapse.style.maxHeight = Math.ceil(foldBottom - gridTop) + 'px';
+    }
+
+    setCollapsedHeight();
+    window.addEventListener('load', setCollapsedHeight);
+    window.addEventListener('resize', setCollapsedHeight);
+
+    toggle.addEventListener('click', function () {
+      expanded = true;
+      collapse.classList.add('expanded');
+      collapse.style.maxHeight = collapse.scrollHeight + 'px';
+      toggle.closest('.testimonial-toggle-row').style.display = 'none';
+      window.setTimeout(function () { collapse.style.maxHeight = 'none'; }, 500);
     });
   })();
 
