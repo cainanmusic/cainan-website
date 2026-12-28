@@ -1887,6 +1887,12 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .music-section { padding: 90px 0; }
 .music-section + .music-section { padding-top: 0; }
 .music-section .accent { display: block; margin-bottom: 10px; }
+.accent-arrow {
+  display: block;
+  color: var(--color-red);
+  margin: 0 0 18px;
+}
+.accent-arrow svg { width: 24px; height: 24px; }
 .music-section h2 { color: var(--color-white); }
 .music-section .lede { color: var(--color-grey-on-dark); max-width: 640px; }
 
