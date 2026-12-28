@@ -3,23 +3,36 @@
  * ------------------------------------
  * What this does, in plain terms:
  *
- *  - Your public site only ever shows what sits in the "published" slot in
- *    KV storage. Nothing else your calendar contains can reach a visitor.
+ *  - The public site always shows a rolling one-month window: WEEK_COUNT
+ *    (4) weeks, starting with the current/upcoming week. Nothing your
+ *    calendar contains ever reaches a visitor except what sits in the
+ *    "published" slot in KV storage, as that list of weeks.
  *
  *  - Every Sunday at 10am (Gold Coast time) a separate automated check asks
- *    you to confirm next week's gigs. Once you confirm, that confirmed list
- *    is saved into the "confirmed" slot (via POST /api/gigs/confirm below).
+ *    you to confirm whatever NEW week is being added - the one that starts
+ *    a month out, not next week, since the nearer weeks were already
+ *    confirmed in earlier weeks and just keep rolling forward untouched.
+ *    (The one exception is the very first few weeks, before 4 weeks have
+ *    ever been published - then it asks about however many are still
+ *    missing, to fill the month out initially.) Once confirmed, that new
+ *    week is queued in the "confirmed" slot (POST /api/gigs/confirm).
  *
  *  - Every Monday at 1am (Gold Coast time) this Worker's own scheduled job
- *    runs automatically (no human or AI needs to be awake for it) and
- *    copies "confirmed" -> "published", then clears "confirmed" out. That
- *    single step is what makes the new week go live and the old week
- *    disappear, at the same moment.
+ *    runs automatically (no human or AI needs to be awake for it):
+ *      1. Drops any published week that has now fully finished.
+ *      2. Adds in whatever's waiting in "confirmed" (if anything).
+ *      3. Clears "confirmed" out.
+ *    That's what makes the month slide forward by one week - the week
+ *    that just ended disappears, and the newly confirmed week (a month
+ *    ahead) appears at the far end - without ever touching weeks that
+ *    were already live and still have days left to run.
  *
  *  - GET /api/gigs/draft reads your real calendar (the private "secret
- *    address" feed) and returns next week's gigs, already filtered down to
- *    only what's allowed to ever be shown publicly. The Sunday check-in
- *    uses this to build the message it sends you - it never shows you (or
+ *    address" feed) and returns one week's gigs (pick which with ?week=N,
+ *    counting 0 = the current/upcoming week, 3 = a month out - or an exact
+ *    ?from=YYYY-MM-DD for ad hoc testing), already filtered down to only
+ *    what's allowed to ever be shown publicly. The Sunday check-in uses
+ *    this to build the message it sends you - it never shows you (or
  *    anyone) more than the public rules allow.
  *
  * Privacy rule (the only thing that decides what's shown):
@@ -65,6 +78,7 @@
  */
 
 const BRISBANE_OFFSET_MINUTES = 10 * 60; // Gold Coast/Brisbane is UTC+10, no daylight saving, all year.
+const WEEK_COUNT = 4; // "one month" of rolling display, in weeks.
 
 export default {
   async fetch(request, env, ctx) {
@@ -77,10 +91,14 @@ export default {
 
       if (url.pathname === "/api/gigs/draft" && request.method === "GET") {
         if (!isAuthorized(request, env)) return unauthorized();
-        // Optional ?from=YYYY-MM-DD lets us check a specific 7-day window
-        // while testing, instead of only ever the automatic "next Monday"
-        // week the real Sunday check-in uses.
-        return await handleDraft(env, url.searchParams.get("from"));
+        // ?from=YYYY-MM-DD checks one exact week (ad hoc testing).
+        // ?week=N checks the week N weeks after the current/upcoming one
+        // (0 = upcoming week, WEEK_COUNT-1 = a month out). Defaults to
+        // the farthest week, since that's the one the real weekly
+        // check-in normally needs.
+        const fromOverride = url.searchParams.get("from");
+        const weekParam = url.searchParams.get("week");
+        return await handleDraft(env, fromOverride, weekParam);
       }
 
       if (url.pathname === "/api/gigs/confirm" && request.method === "POST") {
@@ -99,7 +117,7 @@ export default {
   // Runs automatically on Cloudflare's own schedule - no session of any
   // kind needs to be open for this to fire.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(publishConfirmedWeek(env));
+    ctx.waitUntil(rollPublishedWeeks(env));
   },
 };
 
@@ -120,17 +138,30 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-async function handlePublicGigs(env) {
+// The published list is always kept sorted nearest-week-first.
+async function readPublished(env) {
   const raw = await env.GIGS_KV.get("published");
-  const data = raw ? JSON.parse(raw) : { weekOf: null, days: [] };
-  return jsonResponse(data);
+  const weeks = raw ? JSON.parse(raw) : [];
+  return Array.isArray(weeks) ? weeks : [];
 }
 
-async function handleDraft(env, fromOverride) {
+async function handlePublicGigs(env) {
+  const weeks = await readPublished(env);
+  return jsonResponse({ weeks });
+}
+
+async function handleDraft(env, fromOverride, weekParam) {
   if (fromOverride && !/^\d{4}-\d{2}-\d{2}$/.test(fromOverride)) {
     return jsonResponse({ error: "from must be YYYY-MM-DD" }, 400);
   }
-  const data = await fetchAndFilterNextWeek(env, fromOverride);
+  let weekOffset = WEEK_COUNT - 1;
+  if (weekParam !== null) {
+    weekOffset = parseInt(weekParam, 10);
+    if (!Number.isInteger(weekOffset) || weekOffset < 0) {
+      return jsonResponse({ error: "week must be a whole number >= 0" }, 400);
+    }
+  }
+  const data = await fetchAndFilterWeek(env, fromOverride, weekOffset);
   return jsonResponse(data);
 }
 
@@ -141,23 +172,42 @@ async function handleConfirm(request, env) {
   } catch {
     return jsonResponse({ error: "Body must be JSON" }, 400);
   }
-  if (!body || !Array.isArray(body.days) || !body.weekOf) {
-    return jsonResponse({ error: "Expected { weekOf, days: [...] }" }, 400);
+  const weeks = Array.isArray(body && body.weeks) ? body.weeks : null;
+  if (!weeks || !weeks.every((w) => w && typeof w.weekOf === "string" && Array.isArray(w.days))) {
+    return jsonResponse({ error: "Expected { weeks: [ { weekOf, days: [...] }, ... ] }" }, 400);
   }
-  await env.GIGS_KV.put("confirmed", JSON.stringify(body));
-  return jsonResponse({ ok: true, stored: body });
+
+  // Queue these for Monday's publish, replacing any already-queued week
+  // with the same weekOf (so re-confirming / correcting before Monday
+  // just overwrites, rather than duplicating).
+  const existingRaw = await env.GIGS_KV.get("confirmed");
+  const existing = existingRaw ? JSON.parse(existingRaw) : [];
+  const weekOfs = new Set(weeks.map((w) => w.weekOf));
+  const merged = existing.filter((w) => !weekOfs.has(w.weekOf)).concat(weeks);
+  merged.sort((a, b) => a.weekOf.localeCompare(b.weekOf));
+
+  await env.GIGS_KV.put("confirmed", JSON.stringify(merged));
+  return jsonResponse({ ok: true, queued: merged });
 }
 
-async function publishConfirmedWeek(env) {
+// Monday's automatic job: drop any week that's fully finished, add in
+// whatever was confirmed, clear the queue. Never touches a week that's
+// still current, and never wipes "published" just because nothing new
+// was confirmed that week.
+async function rollPublishedWeeks(env, referenceDate = new Date()) {
+  const today = toDateString(new Date(referenceDate.getTime() + BRISBANE_OFFSET_MINUTES * 60 * 1000));
+
+  const published = await readPublished(env);
+  const stillCurrent = published.filter((w) => addDays(w.weekOf, 6) >= today);
+
   const confirmedRaw = await env.GIGS_KV.get("confirmed");
-  if (!confirmedRaw) {
-    // Nothing was confirmed this week (e.g. Cainan didn't reply to the
-    // Sunday check). We deliberately leave "published" exactly as it is
-    // rather than wiping it blank - the site just keeps showing the last
-    // confirmed week until a new one is confirmed.
-    return;
-  }
-  await env.GIGS_KV.put("published", confirmedRaw);
+  const confirmed = confirmedRaw ? JSON.parse(confirmedRaw) : [];
+
+  const confirmedWeekOfs = new Set(confirmed.map((w) => w.weekOf));
+  const merged = stillCurrent.filter((w) => !confirmedWeekOfs.has(w.weekOf)).concat(confirmed);
+  merged.sort((a, b) => a.weekOf.localeCompare(b.weekOf));
+
+  await env.GIGS_KV.put("published", JSON.stringify(merged));
   await env.GIGS_KV.delete("confirmed");
 }
 
@@ -165,7 +215,7 @@ async function publishConfirmedWeek(env) {
 // Calendar fetching + iCal parsing + the privacy filter
 // ---------------------------------------------------------------------
 
-async function fetchAndFilterNextWeek(env, fromOverride) {
+async function fetchAndFilterWeek(env, fromOverride, weekOffset) {
   if (!env.ICS_URL) {
     throw new Error("ICS_URL secret is not set");
   }
@@ -176,7 +226,7 @@ async function fetchAndFilterNextWeek(env, fromOverride) {
   const text = await res.text();
   const events = parseIcs(text);
 
-  const { start, end } = fromOverride ? sevenDayWindowFrom(fromOverride) : nextWeekWindowBrisbane();
+  const { start, end } = fromOverride ? sevenDayWindowFrom(fromOverride) : nextWeekWindowBrisbane(weekOffset);
   const inWindow = events.filter((e) => e.date && e.date >= start && e.date <= end);
   inWindow.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
 
@@ -245,13 +295,20 @@ function filterForPublic(event) {
 }
 
 // Returns the Mon..Sun window (YYYY-MM-DD strings, Brisbane calendar dates)
-// for "next week" relative to right now.
-function nextWeekWindowBrisbane() {
-  const now = new Date(Date.now() + BRISBANE_OFFSET_MINUTES * 60 * 1000);
+// for the week that starts "weekOffset" weeks after the current week's own
+// Monday (0 = the current week - today's own Monday if today IS a Monday,
+// otherwise the nearest upcoming one). Accepts an optional reference Date
+// (defaulting to right now) so this can be tested deterministically for
+// any day of the week.
+function nextWeekWindowBrisbane(weekOffset = 0, referenceDate = new Date()) {
+  const now = new Date(referenceDate.getTime() + BRISBANE_OFFSET_MINUTES * 60 * 1000);
   const todayIdx = now.getUTCDay(); // 0=Sun..6=Sat, in the shifted "Brisbane" clock
-  const daysUntilNextMonday = ((8 - todayIdx) % 7) || 7; // always jump forward to a future Monday
+  // Days from today to this week's own Monday: 0 if today already is one,
+  // otherwise forward to the next one (never jumps back, never skips a
+  // Monday that is today itself).
+  const daysToThisMonday = (1 - todayIdx + 7) % 7;
   const monday = new Date(now);
-  monday.setUTCDate(monday.getUTCDate() + daysUntilNextMonday);
+  monday.setUTCDate(monday.getUTCDate() + daysToThisMonday + weekOffset * 7);
   const sunday = new Date(monday);
   sunday.setUTCDate(sunday.getUTCDate() + 6);
   return { start: toDateString(monday), end: toDateString(sunday) };
@@ -259,6 +316,13 @@ function nextWeekWindowBrisbane() {
 
 function toDateString(d) {
   return d.toISOString().slice(0, 10);
+}
+
+// Adds n days to a YYYY-MM-DD string, returning a YYYY-MM-DD string.
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return toDateString(d);
 }
 
 // A plain 7-day window starting on the given YYYY-MM-DD, for testing
@@ -364,4 +428,14 @@ function unescapeIcsText(value) {
 
 // Exported only so this logic can be unit-tested directly with node; the
 // Workers runtime only uses the default export above.
-export { parseIcs, filterForPublic, nextWeekWindowBrisbane, parseDtValue, toEvent };
+export {
+  parseIcs,
+  filterForPublic,
+  nextWeekWindowBrisbane,
+  parseDtValue,
+  toEvent,
+  addDays,
+  WEEK_COUNT,
+  readPublished,
+  rollPublishedWeeks,
+};

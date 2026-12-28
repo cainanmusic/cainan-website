@@ -167,7 +167,12 @@
     fetch('/api/gigs')
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        var days = data && data.days ? data.days : [];
+        // The site now publishes a rolling month of weeks, not just one.
+        var weeks = data && Array.isArray(data.weeks) ? data.weeks : [];
+        var days = [];
+        weeks.forEach(function (week) {
+          if (week && Array.isArray(week.days)) days = days.concat(week.days);
+        });
         if (!days.length) {
           statusEl.textContent = "Nothing published yet - check back soon.";
           return;

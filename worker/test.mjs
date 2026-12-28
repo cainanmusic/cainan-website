@@ -1,6 +1,35 @@
 // Quick, local sanity test for the iCal parsing + privacy-filter logic.
 // Run with: node worker/test.mjs
-import { parseIcs, filterForPublic, nextWeekWindowBrisbane, parseDtValue } from "./index.js";
+import {
+  parseIcs,
+  filterForPublic,
+  nextWeekWindowBrisbane,
+  parseDtValue,
+  addDays,
+  WEEK_COUNT,
+  readPublished,
+  rollPublishedWeeks,
+} from "./index.js";
+
+// A tiny in-memory stand-in for the real Cloudflare KV binding, just
+// enough to exercise rollPublishedWeeks/readPublished in isolation.
+function makeFakeKv(initial = {}) {
+  const store = new Map(Object.entries(initial));
+  return {
+    async get(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    async put(key, value) {
+      store.set(key, value);
+    },
+    async delete(key) {
+      store.delete(key);
+    },
+    _dump() {
+      return Object.fromEntries(store);
+    },
+  };
+}
 
 let failures = 0;
 function check(label, actual, expected) {
@@ -14,7 +43,7 @@ function check(label, actual, expected) {
   }
 }
 
-// --- window: should always be a Monday..Sunday 7-day span ---
+// --- window: should always be a Monday..Sunday 7-day span, "right now" ---
 const win = nextWeekWindowBrisbane();
 const startD = new Date(win.start + "T00:00:00Z");
 const endD = new Date(win.end + "T00:00:00Z");
@@ -23,6 +52,46 @@ check("window span is 6 days apart (7 days inclusive)", spanDays, 6);
 check("window start is a Monday", startD.getUTCDay(), 1);
 check("window end is a Sunday", endD.getUTCDay(), 0);
 console.log(`  (window = ${win.start} .. ${win.end})`);
+
+check("WEEK_COUNT is 4 (one month of rolling weeks)", WEEK_COUNT, 4);
+
+// --- the exact scenario Cainan described: today is Monday 28 Dec 2026 ---
+// Week 0 must start TODAY, not skip ahead a full week, since today already
+// is a Monday - this was the bug being fixed here.
+const mondayRef = new Date("2026-12-28T01:00:00Z"); // just after midnight Brisbane
+check("week 0 from a Monday reference starts that same day", nextWeekWindowBrisbane(0, mondayRef), {
+  start: "2026-12-28",
+  end: "2027-01-03",
+});
+check("week 1 from a Monday reference", nextWeekWindowBrisbane(1, mondayRef), {
+  start: "2027-01-04",
+  end: "2027-01-10",
+});
+check("week 2 from a Monday reference", nextWeekWindowBrisbane(2, mondayRef), {
+  start: "2027-01-11",
+  end: "2027-01-17",
+});
+check("week 3 (a month out) from a Monday reference", nextWeekWindowBrisbane(3, mondayRef), {
+  start: "2027-01-18",
+  end: "2027-01-24",
+});
+
+// --- a week later: the check-in runs on Sunday 3 Jan 2027. The current
+// week (28 Dec - 3 Jan) is about to end, so week 0 must roll forward to
+// Monday 4 Jan, and the new far week (a month out) must be 25-31 Jan. ---
+const sundayRef = new Date("2027-01-03T01:00:00Z");
+check("week 0 from the following Sunday rolls forward to the next Monday", nextWeekWindowBrisbane(0, sundayRef), {
+  start: "2027-01-04",
+  end: "2027-01-10",
+});
+check("week 3 from the following Sunday is the new far week Cainan expects", nextWeekWindowBrisbane(3, sundayRef), {
+  start: "2027-01-25",
+  end: "2027-01-31",
+});
+
+// --- addDays helper ---
+check("addDays adds across a month boundary", addDays("2026-12-28", 6), "2027-01-03");
+check("addDays(0) is a no-op", addDays("2027-01-18", 0), "2027-01-18");
 
 // --- build sample ICS events dated inside that window ---
 const toIcsDate = (dateStr) => dateStr.replace(/-/g, "");
@@ -125,6 +194,61 @@ check("dollar figure stripped from a shown location", filterForPublic({
 
 // UTC 'Z' time converts correctly to Brisbane (UTC+10): 09:00Z -> 7PM
 check("UTC Z 09:00 -> 7PM Brisbane", parseDtValue(`${wedIcs}T090000Z`, []).time, "7PM");
+
+// --- Monday's rollover job: drop finished weeks, add the confirmed one ---
+{
+  const published = [
+    { weekOf: "2026-12-28", days: [{ status: "booked", date: "2026-12-29" }] }, // about to finish
+    { weekOf: "2027-01-04", days: [] },
+    { weekOf: "2027-01-11", days: [] },
+    { weekOf: "2027-01-18", days: [] },
+  ];
+  const confirmed = [{ weekOf: "2027-01-25", days: [{ status: "booked", date: "2027-01-26" }] }];
+  const kv = makeFakeKv({ published: JSON.stringify(published), confirmed: JSON.stringify(confirmed) });
+  const env = { GIGS_KV: kv };
+
+  // "Today" is Monday 4 Jan - the 28 Dec week has now fully finished.
+  await rollPublishedWeeks(env, new Date("2027-01-04T01:00:00Z"));
+
+  const result = await readPublished(env);
+  check("rollover drops the finished week and appends the confirmed one", result.map((w) => w.weekOf), [
+    "2027-01-04",
+    "2027-01-11",
+    "2027-01-18",
+    "2027-01-25",
+  ]);
+  check("rollover clears the confirmed queue after publishing it", await env.GIGS_KV.get("confirmed"), null);
+}
+
+// --- Monday's rollover job when nothing was confirmed that week ---
+{
+  const published = [
+    { weekOf: "2026-12-28", days: [] },
+    { weekOf: "2027-01-04", days: [] },
+  ];
+  const kv = makeFakeKv({ published: JSON.stringify(published) });
+  const env = { GIGS_KV: kv };
+  await rollPublishedWeeks(env, new Date("2027-01-04T01:00:00Z"));
+  const result = await readPublished(env);
+  check("with nothing confirmed, the finished week still drops and nothing new is added", result.map((w) => w.weekOf), [
+    "2027-01-04",
+  ]);
+}
+
+// --- a confirmed week that matches an already-published weekOf replaces it, not duplicates it ---
+{
+  const published = [
+    { weekOf: "2027-01-04", days: [{ status: "booked", date: "2027-01-05" }] },
+  ];
+  const confirmed = [{ weekOf: "2027-01-04", days: [{ status: "confirmed", date: "2027-01-05", venue: "Corrected" }] }];
+  const kv = makeFakeKv({ published: JSON.stringify(published), confirmed: JSON.stringify(confirmed) });
+  const env = { GIGS_KV: kv };
+  await rollPublishedWeeks(env, new Date("2027-01-01T01:00:00Z")); // still mid-week, nothing has finished yet
+  const result = await readPublished(env);
+  check("re-confirming the same week replaces it rather than duplicating it", result, [
+    { weekOf: "2027-01-04", days: [{ status: "confirmed", date: "2027-01-05", venue: "Corrected" }] },
+  ]);
+}
 
 console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) FAILED.`);
 process.exit(failures === 0 ? 0 : 1);
