@@ -215,10 +215,10 @@ should follow these without needing to be told again.
   pushed to the far edge). Drops back to a single centred stacked
   column under 700px. full-song-list.html's CTA is unaffected (different
   markup, the one-line sentence version).
-- Pages still to build: weddings.html, original-music.html, gigs.html.
-  All are already linked from nav/footer so will 404 until built. Gigs is
-  the natural home for public performances (markets, fetes, pub gigs) if
-  any content doesn't end up folded into events.html instead.
+- Pages still to build: original-music.html, gigs.html. Both are already
+  linked from nav/footer so will 404 until built. Gigs is the natural
+  home for public performances (markets, fetes, pub gigs) if any content
+  doesn't end up folded into events.html instead.
 - **Pricing years: use next calendar year, not the current one.** Cainan
   explicitly asked (2026-12-28) for all package/pricing references to say
   "2027" instead of "2026", and for this to apply to all future content
@@ -366,3 +366,103 @@ should follow these without needing to be told again.
   - The "which areas do you cover" FAQ answer now also lists Northern NSW,
     alongside Gold Coast, Brisbane, the Sunshine Coast and Toowoomba
     (2026-12-28).
+- weddings.html built (2026-12-28/29): completely new page, deliberately
+  light themed to fit the wedding feel, unlike every other page so far.
+  - Architectural note: the site's actual base theme (body default) is
+    light, not dark. events.html/song-list.html wrap themselves in a
+    dark gradient wrapper to override it. The homepage never does this,
+    it's light overall with just a dark `.hero` and a dark
+    `.testimonials` band. weddings.html follows the homepage's pattern
+    rather than inventing a new one: light throughout except the hero
+    and testimonials.
+  - Shared dark-themed components (`.package-card`, `.faq-item`,
+    `.event-split`, `.gallery-grid`) have colours hardcoded for dark
+    pages, so weddings.html layers its own light overrides on top,
+    scoped under new wrapper classes: `.wedding-split`, `.wedding-
+    packages`, `.wedding-faq`, `.wedding-testimonials`, plus new
+    `.venues-section` / `.venue-chips` chip components (not used
+    elsewhere yet).
+  - Hero heading: originally drafted as a brand-voice line ("Live Music
+    For Your Wedding Day"), then changed back to Cainan's original
+    Squarespace H1, "GOLD COAST WEDDING MUSICIAN", once he pointed out
+    it's a deliberate SEO phrase (location + service, exact match to
+    the old page, which also had "Wedding Musician Gold Coast and
+    Brisbane" in its browser title). The tab title was updated to match
+    ("Gold Coast Wedding Musician | CAINAN", was "Weddings | CAINAN").
+    The handwritten accent line above the H1 carries the brand-voice
+    phrase instead: "[ live music for your wedding day ]".
+  - Packages: the 3 package cards (ported from the old Squarespace page,
+    2027 pricing: Ceremony Or Canapes $660, Ceremony & Canapes $1,100
+    "most popular", Full Day Wedding incl. DJ $2,500) each lead with a
+    real photo (new `.package-photo` block, `aspect-ratio: 16/10`, a
+    small rounded number chip bottom-left over the photo), echoing the
+    thumbnail-card treatment on outline.global's academy page. This
+    needed the card's own padding moved onto an inner `.package-card-
+    body` div so the photo can bleed flush to the card's top edge. A
+    portrait-oriented source photo placed in this landscape photo slot
+    needs an explicit `object-position` (e.g. `center 15%`) or the
+    default centred crop cuts the top of the subject's head off, this
+    bit Cainan's first choice of photo for the "Ceremony Or Canapes"
+    card (see below) and should be checked any time a package photo is
+    swapped for a portrait-oriented source.
+  - Package photos, after two rounds of swaps per Cainan's feedback:
+    01 Ceremony Or Canapes = cainan-wedding-musician-window-portrait.jpg
+    (`object-position: center 15%`), 02 Ceremony & Canapes =
+    cainan-wedding-reception-garden-acoustic.jpg (also used as gallery
+    t3, no special positioning needed), 03 Full Day Wedding = the new
+    cainan-gold-coast-wedding-dj-spinitdjs.jpg Cainan supplied
+    specifically for this card (`object-position: center 20%`, only
+    680x1020 source resolution, smaller than the rest of the page's
+    photos since it came from a phone screenshot/export, keep an eye on
+    sharpness if it's ever displayed larger).
+  - Found and fixed a real pre-existing bug while swapping these photos:
+    the portrait used in the "a little about me" intro section was
+    filed and captioned as `cainan-wedding-musician-sunset-portrait.jpg`
+    / "silhouetted against the sunset", but the photo itself is an
+    indoor window portrait, not a sunset shot at all (looks like a
+    mix-up during the original batch photo processing). Renamed the
+    file to `cainan-wedding-musician-window-portrait.jpg` and corrected
+    both places its alt text appeared (intro section + its reuse as the
+    package 01 photo). No other page/file referenced the old filename.
+  - "Most Popular" callout: on this (light) page it reads in brand red
+    rather than the white used on events.html's dark page, since it
+    floats over a light background here, not a dark one (white on
+    mobile still, where it sits directly on top of the always-red
+    featured card like a stamp). Once the featured card started leading
+    with a photo too, the mobile stamp sits over that photo rather than
+    the flat red card, so it got the same white-text-with-shadow
+    treatment as hero text over a photo, for guaranteed legibility
+    against any photo.
+  - Hero photo text contrast: added a reusable `.accent.accent-on-photo`
+    modifier (white + soft shadow) for hero accent text sitting over a
+    photo with warm/light tones that make the brand red hard to read.
+    Used on this page's hero; apply to any future hero accent that has
+    the same problem instead of inventing something new.
+  - Testimonials: redesigned as a staggered multi-column masonry wall
+    (new `.wedding-testimonials` class, CSS `column-count` rather than
+    grid, cards use `break-inside: avoid`) with small red star ratings
+    per card, referencing the feedback-wall section on outline.global's
+    academy page. Scoped so the homepage's own `.testimonial-card` grid
+    is untouched. Expanded from a 6-quote excerpt set to all 9 wedding
+    testimonials in `content/testimonials.md`, full-length rather than
+    trimmed, per that file's own note that this page should eventually
+    show more/all of them.
+  - Google reviews: Cainan has a Google Business profile but very few
+    reviews so far (he's planning to build this up through 2027), so we
+    deliberately did not add an "Excellent ★★★★★ read our reviews"
+    banner like outline.global's Trustpilot one, a low count there could
+    undercut the testimonial wall rather than add to it. Revisit once
+    he's got more reviews; a Google Maps `?cid=` link approach was tried
+    but didn't resolve cleanly in testing, get a working link from
+    Cainan directly when this comes up again.
+  - Venues section ported from the old Squarespace page as grouped
+    chip lists (Gold Coast / Brisbane / Scenic Rim / Further Afield).
+  - FAQ: 7 questions ported from the old Squarespace page (closed by
+    default, same accordion pattern as events.html).
+  - Quick enquiry form (`#weddingEnquiry`), same Web3Forms account/key as
+    every other page's form, hidden `subject` field reads "New Weddings
+    page enquiry from cainanmusic.com.au" so Cainan can tell pages apart.
+    Package dropdown pre-fills when a package card above is clicked,
+    same interaction as events.html.
+  - weddings.html is considered feature-complete and was pushed live
+    2026-12-29.

@@ -311,6 +311,13 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   color: var(--color-white);
 }
 .hero .accent { margin-bottom: 10px; }
+/* Used when the hero photo itself has warm/light tones behind the accent
+   line (e.g. golden hour hair/skin tones), where the brand red reads with
+   poor contrast. White with a soft shadow keeps it legible over any photo. */
+.hero .accent.accent-on-photo {
+  color: var(--color-white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
 /* Bleed wrapper: breaks the hero heading out of the normal 1180px content
    container so it can run closer to the real viewport edges, for a big
    fluid headline (the classic full-bleed-from-any-container technique). */
@@ -1287,3 +1294,199 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   margin-bottom: 4px;
   font-size: 0.9rem;
 }
+
+/* ===========================================================
+   WEDDINGS PAGE (light theme)
+   Everything else so far (events.html, song-list.html) wraps its own
+   page in a dark gradient wrapper. Weddings deliberately does not: the
+   page uses the SAME base light theme the homepage already sits on
+   (body defaults to white bg / near-black text), with only the hero
+   and the testimonials band staying dark, exactly like index.html does.
+   Components below (package cards, FAQ items, the two-column split)
+   are reused from events.html/the homepage, but those were written
+   with hardcoded white/dark-on-dark colours, so each gets its own
+   light override here rather than fighting the original rule.
+   =========================================================== */
+
+/* ---------- Intro / about split (light version of .event-split) ---------- */
+.wedding-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.wedding-split .event-media {
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 4/5;
+}
+.wedding-split .event-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wedding-split .accent { margin-bottom: 10px; }
+.wedding-split .lede-text { color: var(--color-grey-600); margin-bottom: 24px; }
+.wedding-split .closing-note { color: var(--color-grey-600); margin: 0; }
+.wedding-split .closing-note a { color: var(--color-red); font-weight: 700; }
+.wedding-split .closing-note a:hover { color: var(--color-red-bright); }
+@media (max-width: 900px) {
+  .wedding-split { grid-template-columns: 1fr; }
+}
+
+/* ---------- Packages: light version of .package-card ---------- */
+.wedding-packages { padding: 0 0 100px; }
+.wedding-packages .package-card {
+  background: var(--color-grey-100);
+  border: 1px solid var(--color-grey-300);
+}
+.wedding-packages .package-card .package-number { color: var(--color-grey-600); }
+.wedding-packages .package-card h3 { color: var(--color-near-black); }
+.wedding-packages .package-card .package-desc { color: var(--color-grey-600); }
+.wedding-packages .package-card .package-pills li { color: var(--color-near-black); }
+.wedding-packages .package-card .package-price { color: var(--color-near-black); }
+.wedding-packages .package-card .package-note { color: var(--color-grey-600); }
+.wedding-packages .package-card.featured {
+  background: var(--color-red);
+  border-color: var(--color-red);
+}
+.wedding-packages .package-card.featured .package-number,
+.wedding-packages .package-card.featured h3,
+.wedding-packages .package-card.featured .package-desc,
+.wedding-packages .package-card.featured .package-pills li,
+.wedding-packages .package-card.featured .package-price,
+.wedding-packages .package-card.featured .package-note {
+  color: var(--color-white);
+}
+.wedding-packages .package-card.featured .package-number { color: rgba(255, 255, 255, 0.75); }
+.wedding-packages .package-card.featured .package-desc { color: rgba(255, 255, 255, 0.88); }
+.wedding-packages .package-card.featured .package-note { color: rgba(255, 255, 255, 0.78); }
+/* The handwritten callout floats over the page background here, not a
+   dark section, so it needs to read in red instead of white. On mobile
+   it still sits on top of the (always red) featured card itself, where
+   white is correct again. */
+.wedding-packages .package-callout .callout-text { color: var(--color-red); }
+.wedding-packages .package-callout .callout-arrow path { stroke: var(--color-red); }
+@media (max-width: 900px) {
+  /* The stamp now sits over the top photo rather than a flat red card,
+     so it gets the same white+shadow treatment as hero text on photos. */
+  .wedding-packages .package-callout .callout-text {
+    color: var(--color-white);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  }
+}
+.wedding-packages .package-foot { color: var(--color-grey-600); }
+
+/* Photo-fronted package cards: each card leads with a real photo instead
+   of starting straight on text, echoing the thumbnail-card treatment from
+   outline.global's academy page. The card's own padding moves onto a new
+   inner .package-card-body so the photo can bleed flush to the card edges
+   above it. */
+.wedding-packages .package-card { padding: 0; overflow: hidden; }
+.wedding-packages .package-card.featured { padding: 0; }
+.wedding-packages .package-photo {
+  position: relative;
+  aspect-ratio: 16/10;
+  overflow: hidden;
+}
+.wedding-packages .package-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wedding-packages .package-card .package-photo .package-number {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  margin: 0;
+  background: rgba(11, 11, 12, 0.6);
+  color: var(--color-white);
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+.wedding-packages .package-card-body {
+  padding: 28px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.wedding-packages .package-card.featured .package-card-body {
+  padding: 18px 26px 26px;
+}
+.wedding-packages .package-card h3 { margin-top: 0; }
+
+/* ---------- Testimonials: staggered masonry wall (echoes outline.global's
+   feedback section), scoped so the homepage's own .testimonial-card grid
+   is untouched. ---------- */
+.wedding-testimonials .section-intro { margin-bottom: 48px; }
+.wedding-testimonials .section-intro h2 { color: var(--color-white); }
+.wedding-testimonials h2 { margin-bottom: 0; }
+.wedding-testimonials .testimonial-grid {
+  display: block;
+  column-count: 3;
+  column-gap: 28px;
+}
+.wedding-testimonials .testimonial-card {
+  break-inside: avoid;
+  margin-bottom: 28px;
+}
+.wedding-testimonials .testimonial-stars {
+  color: var(--color-red-bright);
+  letter-spacing: 3px;
+  font-size: 0.95rem;
+  margin: 0 0 14px;
+}
+@media (max-width: 900px) {
+  .wedding-testimonials .testimonial-grid { column-count: 2; }
+}
+@media (max-width: 640px) {
+  .wedding-testimonials .testimonial-grid { column-count: 1; }
+}
+
+/* ---------- Venues ---------- */
+.venues-section { padding: 0 0 100px; }
+.venue-groups {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 36px 48px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+@media (max-width: 700px) {
+  .venue-groups { grid-template-columns: 1fr; }
+}
+.venue-group h3 { margin-bottom: 14px; }
+.venue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.venue-chips li {
+  background: var(--color-grey-100);
+  border: 1px solid var(--color-grey-300);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  color: var(--color-near-black);
+}
+
+/* ---------- FAQ: light version of .faq-item ---------- */
+.wedding-faq { padding: 0 0 100px; }
+.wedding-faq .faq-item { background: var(--color-grey-100); border: 1px solid var(--color-grey-300); }
+.wedding-faq .faq-item summary { color: var(--color-near-black); }
+.wedding-faq .faq-item .faq-toggle { border-color: var(--color-grey-300); color: var(--color-near-black); }
+.wedding-faq .faq-item[open] .faq-toggle { border-color: var(--color-red); }
+.wedding-faq .faq-item .faq-answer { color: var(--color-grey-600); }
+.wedding-faq .faq-item .faq-answer a { color: var(--color-red); }
+.wedding-faq .faq-item .faq-answer a:hover { color: var(--color-red-bright); }
+
+/* ---------- Wedding gallery / enquiry section spacing ---------- */
+.wedding-gallery { padding: 0 0 100px; }
+.wedding-enquiry { padding: 0 0 110px; }
+.wedding-enquiry .enquiry-form { max-width: 640px; margin: 0 auto; }
