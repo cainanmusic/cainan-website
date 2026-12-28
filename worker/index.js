@@ -58,12 +58,19 @@
  * A "booked" event is published as: { status: "booked", date } - nothing
  * else. A shown event is published as:
  *   { status: "confirmed", date, time, venue, location }
- * where "venue" is the event's own title and "location" its own location
- * field (left out if not set) - with any dollar amount stripped out of
- * both as a last line of defence, since gig fees must never appear on the
- * public page. Nothing else about any event (description, guests, etc.)
- * is ever read into the output at all - there's no field for it to leak
- * through in.
+ * Cainan's own name must never appear in "venue" - only the venue. So
+ * "venue" is NOT simply the calendar title (which almost always has his
+ * name in it somewhere); see extractVenue() for the actual rule: prefer
+ * the venue name off the front of the location field when there is one,
+ * else whatever follows "@" in the title, else the title with his name
+ * stripped out as a last resort. "time" is "start-end" when the calendar
+ * has an end time, else just the start. "location" is what's left of the
+ * location field once the venue name has been taken out of it, with a
+ * trailing ", Australia" always dropped too. Any dollar amount is
+ * stripped out of all three as a last line of defence, since gig fees
+ * must never appear on the public page. Nothing else about any event
+ * (description, guests, etc.) is ever read into the output at all -
+ * there's no field for it to leak through in.
  *
  * Secrets this Worker needs (set these in the Cloudflare dashboard under
  * Workers & Pages -> cainan-website -> Settings -> Variables and Secrets -
@@ -263,6 +270,62 @@ function stripMoney(text) {
     .trim();
 }
 
+// Cainan's own name (in whatever form a booking source writes it) must
+// never appear on the public page - only the venue. Also mops up filler
+// words like "Solo" that are about him, not the venue, in case a title
+// ever has to fall back to this as a last resort.
+function stripCainanName(text) {
+  return text
+    .replace(/\bcainan\s+russell\b/gi, "")
+    .replace(/\bcainan\b/gi, "")
+    .replace(/\bsolo\b/gi, "")
+    .replace(/^[\s\-–—@]+|[\s\-–—@]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+// Works out the venue name to actually show, since the calendar title
+// alone is never reliable (it almost always has Cainan's own name in it,
+// which must never be shown). Prefers the location field's own venue
+// name when there is one - Google Places locations are usually written
+// as "Venue Name, street address, suburb ...", so a first segment that
+// doesn't start with a street number is almost certainly the venue name,
+// and more trustworthy than anything in the title. Falls back to
+// whatever follows "@" in the title (a common pattern booking sources
+// use, e.g. "Cainan Russell Solo @ Middle Green"), and only as a last
+// resort falls back to the title itself with Cainan's name stripped out.
+function extractVenue(event) {
+  const location = event.location || "";
+  const firstLocSegment = location.split(",")[0].trim();
+  const looksLikeStreetAddress = /^\d/.test(firstLocSegment);
+  if (firstLocSegment && !looksLikeStreetAddress) {
+    return { venue: firstLocSegment, venueFromLocation: true };
+  }
+
+  const title = event.title || "";
+  const atIdx = title.lastIndexOf("@");
+  if (atIdx !== -1) {
+    const afterAt = title.slice(atIdx + 1).trim();
+    if (afterAt) return { venue: afterAt, venueFromLocation: false };
+  }
+
+  return { venue: stripCainanName(title), venueFromLocation: false };
+}
+
+// The location text to show alongside the venue name: when the venue
+// name was lifted off the front of the location field, drop that same
+// segment here so it isn't repeated; a trailing ", Australia" is always
+// dropped too, since that's redundant for a local audience.
+function displayLocation(event, venueFromLocation) {
+  let loc = event.location || "";
+  if (venueFromLocation) {
+    const commaIdx = loc.indexOf(",");
+    loc = commaIdx !== -1 ? loc.slice(commaIdx + 1).trim() : "";
+  }
+  loc = loc.replace(/,?\s*Australia\s*$/i, "").trim();
+  return loc;
+}
+
 function filterForPublic(event) {
   const title = (event.title || "").toLowerCase();
 
@@ -284,13 +347,18 @@ function filterForPublic(event) {
     return { status: "booked", date: event.date };
   }
 
+  const { venue, venueFromLocation } = extractVenue(event);
+  const location = displayLocation(event, venueFromLocation);
+
   const out = {
     status: "confirmed",
     date: event.date,
-    venue: stripMoney(event.title || ""),
+    venue: stripMoney(venue),
   };
-  if (event.time) out.time = event.time;
-  if (event.location) out.location = stripMoney(event.location);
+  if (event.time) {
+    out.time = stripMoney(event.endTime ? `${event.time}-${event.endTime}` : event.time);
+  }
+  if (location) out.location = stripMoney(location);
   return out;
 }
 
@@ -366,6 +434,7 @@ function parseIcs(text) {
     else if (name === "LOCATION") current.location = unescapeIcsText(value);
     else if (name === "CLASS") current.visibility = value.toLowerCase();
     else if (name === "DTSTART") current.dtstart = { value, params: paramParts };
+    else if (name === "DTEND") current.dtend = { value, params: paramParts };
   }
 
   return events;
@@ -377,6 +446,10 @@ function toEvent(raw) {
     const { date, time } = parseDtValue(raw.dtstart.value, raw.dtstart.params);
     event.date = date;
     event.time = time;
+  }
+  if (raw.dtend) {
+    const { time } = parseDtValue(raw.dtend.value, raw.dtend.params);
+    event.endTime = time;
   }
   return event;
 }
@@ -438,4 +511,7 @@ export {
   WEEK_COUNT,
   readPublished,
   rollPublishedWeeks,
+  extractVenue,
+  displayLocation,
+  stripCainanName,
 };

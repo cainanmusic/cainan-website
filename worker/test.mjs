@@ -9,6 +9,9 @@ import {
   WEEK_COUNT,
   readPublished,
   rollPublishedWeeks,
+  extractVenue,
+  displayLocation,
+  stripCainanName,
 } from "./index.js";
 
 // A tiny in-memory stand-in for the real Cloudflare KV binding, just
@@ -129,10 +132,10 @@ check("public event local time (TZID)", pub.time, "7PM");
 check("public event location unescaped", pub.location, "12 Beach Rd, Surfers Paradise");
 
 const filteredPub = filterForPublic(pub);
-check("title with 'cainan' and no hide-word shows in full", filteredPub, {
+check("title with 'cainan' and no hide-word shows in full, with Cainan's name stripped out of the venue", filteredPub, {
   status: "confirmed",
   date: pub.date,
-  venue: "Cainan Russell Solo @ The Fitzgerald Bar",
+  venue: "The Fitzgerald Bar",
   time: "7PM",
   location: "12 Beach Rd, Surfers Paradise",
 });
@@ -180,17 +183,65 @@ check("hide-keyword beats a venue word in the same title", filterForPublic({
   date: "2027-01-11",
 }), { status: "booked", date: "2027-01-11" });
 
-// --- a dollar figure in the title or location is always stripped out ---
-check("dollar figure stripped from a shown venue title", filterForPublic({
-  title: "Cainan Solo - $450",
-  date: "2027-01-08",
-}), { status: "confirmed", date: "2027-01-08", venue: "Cainan Solo -" });
+// --- Cainan's real examples: venue name + time range extraction,
+// his own name stripped out entirely, country suffix dropped ---
+check('"Local - Cainan" at a venue-first location becomes just the venue, with a time range', filterForPublic({
+  title: "Local - Cainan",
+  location: "Local Burleigh, 1744 Gold Coast Hwy, Burleigh Heads QLD 4220, Australia",
+  time: "4:30PM",
+  endTime: "7:30PM",
+  date: "2027-01-05",
+}), {
+  status: "confirmed",
+  date: "2027-01-05",
+  venue: "Local Burleigh",
+  time: "4:30PM-7:30PM",
+  location: "1744 Gold Coast Hwy, Burleigh Heads QLD 4220",
+});
 
-check("dollar figure stripped from a shown location", filterForPublic({
+check('"Cainan Russell Solo @ Middle Green" with a street-only location falls back to the title\'s "@" venue', filterForPublic({
+  title: "Cainan Russell Solo @ Middle Green",
+  location: "720-768 Middle Rd, Greenbank QLD 4124",
+  time: "1PM",
+  endTime: "4PM",
+  date: "2027-01-06",
+}), {
+  status: "confirmed",
+  date: "2027-01-06",
+  venue: "Middle Green",
+  time: "1PM-4PM",
+  location: "720-768 Middle Rd, Greenbank QLD 4124",
+});
+
+check("a venue-first location with no end time just shows the start time, Cainan's name never appears", filterForPublic({
+  title: "Cainan Russell Solo@Goldies",
+  location: "Goldie's Tavern West End, Merivale St, South Brisbane QLD 4101, Australia",
+  time: "4PM",
+  date: "2027-01-07",
+}), {
+  status: "confirmed",
+  date: "2027-01-07",
+  venue: "Goldie's Tavern West End",
+  time: "4PM",
+  location: "Merivale St, South Brisbane QLD 4101",
+});
+
+// --- a dollar figure anywhere in the title or location is always stripped out ---
+check("dollar figure stripped out even after venue extraction falls back to the title", filterForPublic({
   title: "Cainan @ The Local",
-  location: "$300 deposit paid, 42 Smith St",
-  date: "2027-01-09",
-}), { status: "confirmed", date: "2027-01-09", venue: "Cainan @ The Local", location: "deposit paid, 42 Smith St" });
+  location: "42 Smith St, $300 bond required",
+  time: "6PM",
+  date: "2027-01-08",
+}), { status: "confirmed", date: "2027-01-08", venue: "The Local", time: "6PM", location: "42 Smith St, bond required" });
+
+// --- direct checks on the extraction helpers themselves ---
+check('stripCainanName strips the name and leftover punctuation', stripCainanName("Cainan - The Local"), "The Local");
+check('extractVenue falls all the way back to the stripped title when there is no location and no "@"', extractVenue({
+  title: "Cainan Solo Night",
+}), { venue: "Night", venueFromLocation: false });
+check("displayLocation leaves an unrelated location untouched when the venue came from the title", displayLocation({
+  location: "42 Smith St, Sometown QLD 4000",
+}, false), "42 Smith St, Sometown QLD 4000");
 
 // UTC 'Z' time converts correctly to Brisbane (UTC+10): 09:00Z -> 7PM
 check("UTC Z 09:00 -> 7PM Brisbane", parseDtValue(`${wedIcs}T090000Z`, []).time, "7PM");
