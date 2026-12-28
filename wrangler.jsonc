@@ -1,7 +1,20 @@
 {
   "name": "cainan-website",
   "compatibility_date": "2026-12-27",
+  "main": "worker/index.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "GIGS_KV",
+      "id": "2aa79ce14c644fa9b30a5756345a0c38"
+    }
+  ],
+  "triggers": {
+    // 0 15 * * 0 = every Sunday at 15:00 UTC = Monday 1:00am Gold Coast
+    // time (Brisbane is UTC+10 all year, no daylight saving).
+    "crons": ["0 15 * * 0"]
   }
 }
