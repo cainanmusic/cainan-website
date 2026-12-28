@@ -23,17 +23,31 @@
  *    anyone) more than the public rules allow.
  *
  * Privacy rule (the only thing that decides what's shown):
- *   - An event whose title is exactly "Booked" (case-insensitive, ignoring
- *     spacing), OR whose Google Calendar visibility is set to Private,
- *     is published as: { status: "booked", date }  -  nothing else. No
- *     title, no location, no time ever leaves this Worker for that event.
- *   - Any other event is published as:
- *     { status: "confirmed", date, time, venue, location }
- *     where "venue" is simply the event's own title and "location" is the
- *     event's own location field (left out if you didn't set one).
- *   - Nothing else about any event (description, guests, etc.) is ever
- *     read into the output at all - there's no field for it to leak
- *     through in.
+ * Gigs land on this calendar from several different booking sources, so
+ * their titles are never consistent and can't be relied on alone - this is
+ * a best-guess filter, not a guarantee. The real safety net is the Sunday
+ * check-in: nothing this filter decides ever reaches the public site until
+ * Cainan has seen the guess and confirmed or corrected it. Checked in this
+ * order, per event:
+ *   1. Google Calendar visibility is set to Private/Confidential -> BOOKED.
+ *   2. Title contains any "always hide" word (see HIDE_KEYWORDS below:
+ *      wedding, corporate, christmas party, private, anniversary,
+ *      engagement, birthday) -> BOOKED, even if "cainan" also appears.
+ *   3. Title contains "cainan" (and no hide word matched) -> shown in full.
+ *   4. Anything else (an unfamiliar title, a bare venue name, someone
+ *      else's name with none of the above words) -> BOOKED by default.
+ *      This is deliberately the cautious default: an unrecognised title
+ *      stays hidden until confirmed, rather than risking a private
+ *      client's details showing publicly for a week.
+ * A "booked" event is published as: { status: "booked", date } - nothing
+ * else. A shown event is published as:
+ *   { status: "confirmed", date, time, venue, location }
+ * where "venue" is the event's own title and "location" its own location
+ * field (left out if not set) - with any dollar amount stripped out of
+ * both as a last line of defence, since gig fees must never appear on the
+ * public page. Nothing else about any event (description, guests, etc.)
+ * is ever read into the output at all - there's no field for it to leak
+ * through in.
  *
  * Secrets this Worker needs (set these in the Cloudflare dashboard under
  * Workers & Pages -> cainan-website -> Settings -> Variables and Secrets -
@@ -161,23 +175,54 @@ async function fetchAndFilterNextWeek(env) {
   return { weekOf: start, days };
 }
 
+// Words that always mean "hide this one", wherever they appear in the
+// title, even alongside "cainan". Keep this list lowercase.
+const HIDE_KEYWORDS = [
+  "wedding",
+  "corporate",
+  "christmas party",
+  "private",
+  "anniversary",
+  "engagement",
+  "birthday",
+];
+
+// Strips anything that looks like a dollar figure (a gig fee) out of
+// text before it's ever allowed into the public output - belt and
+// braces, in case a title or location ever has a fee typed into it.
+function stripMoney(text) {
+  return text
+    .replace(/\$\s?\d[\d,]*(\.\d+)?/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function filterForPublic(event) {
+  const title = (event.title || "").toLowerCase();
+
   const isPrivate =
     event.visibility === "private" ||
     event.visibility === "confidential" ||
-    /^booked$/i.test((event.title || "").trim());
+    HIDE_KEYWORDS.some((word) => title.includes(word));
 
-  if (isPrivate) {
+  const mentionsCainan = title.includes("cainan");
+
+  // Shown in full only when it's a recognised "cainan" gig and nothing
+  // hid it; everything else - including an unfamiliar title we've never
+  // seen before - defaults to Booked until confirmed on Sunday.
+  const showInFull = mentionsCainan && !isPrivate;
+
+  if (!showInFull) {
     return { status: "booked", date: event.date };
   }
 
   const out = {
     status: "confirmed",
     date: event.date,
-    venue: event.title || "",
+    venue: stripMoney(event.title || ""),
   };
   if (event.time) out.time = event.time;
-  if (event.location) out.location = event.location;
+  if (event.location) out.location = stripMoney(event.location);
   return out;
 }
 
