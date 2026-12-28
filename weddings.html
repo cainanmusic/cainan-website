@@ -288,6 +288,9 @@
         </div>
 
       </div>
+      <!-- Dots only render/show on phones, where the grid above becomes a
+           swipeable slider (see .gallery-dots / .gallery-grid in CSS). -->
+      <div class="gallery-dots" id="galleryDots" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -714,6 +717,50 @@
     });
   })();
 
+  // ---------- Gallery: swipe slider on phones, with position dots ----------
+  // The grid above becomes a horizontally-scrolling, snap-to-photo slider
+  // below 560px wide (see .gallery-grid / .gallery-item in the CSS). These
+  // dots are a progressive enhancement on top of that: hidden by CSS on
+  // larger screens, harmless to build either way.
+  (function () {
+    var grid = document.getElementById('weddingGallery');
+    var dotsWrap = document.getElementById('galleryDots');
+    if (!grid || !dotsWrap) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll('.gallery-item'));
+    if (!items.length) return;
+
+    items.forEach(function (item, i) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', 'Go to photo ' + (i + 1));
+      dot.addEventListener('click', function () {
+        item.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+      });
+      dotsWrap.appendChild(dot);
+    });
+    var dots = Array.prototype.slice.call(dotsWrap.children);
+
+    function setActive() {
+      var gridLeft = grid.getBoundingClientRect().left;
+      var closest = 0;
+      var closestDist = Infinity;
+      items.forEach(function (item, i) {
+        var dist = Math.abs(item.getBoundingClientRect().left - gridLeft);
+        if (dist < closestDist) { closestDist = dist; closest = i; }
+      });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === closest); });
+    }
+
+    var ticking = false;
+    grid.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { setActive(); ticking = false; });
+    });
+    window.addEventListener('resize', setActive);
+    setActive();
+  })();
+
   // ---------- Package cards: click (or Enter/Space) to jump to the enquiry form, pre-selecting that package ----------
   (function () {
     var cards = document.querySelectorAll('.package-card[data-package]');
@@ -788,9 +835,20 @@
       toggle.classList.remove('btn-outline-light');
       toggle.classList.add('btn-solid');
       toggle.innerHTML = 'Show All Reviews <span class="arrow">&darr;</span>';
+      var isPhone = window.matchMedia('(max-width: 640px)').matches;
+      // On phones, wait until the collapse has finished shrinking (its own
+      // 0.5s transition) before jumping to the section, then do it
+      // instantly. Doing both at once, smoothly, is what made this feel
+      // like it was drifting for ages, especially after scrolling deep
+      // into the expanded reviews. Desktop/tablet keeps the original
+      // quick smooth scroll, since the distance there is usually small.
       window.setTimeout(function () {
-        toggle.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 50);
+        // Note: 'auto' would still come out smooth here, because the
+        // site sets `scroll-behavior: smooth` globally on <html> and
+        // 'auto' just defers to that. 'instant' is what actually forces
+        // an immediate jump regardless of that global setting.
+        toggle.closest('section').scrollIntoView({ behavior: isPhone ? 'instant' : 'smooth', block: 'start' });
+      }, isPhone ? 520 : 50);
     }
 
     toggle.addEventListener('click', function () {
