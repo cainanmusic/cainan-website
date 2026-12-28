@@ -1483,7 +1483,7 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .testimonial-toggle-row { text-align: center; margin-top: 40px; }
 
 /* ---------- Venues ---------- */
-.venues-section { padding: 0 0 100px; }
+.venues-section { padding: 40px 0 100px; }
 @media (min-width: 641px) {
   .venues-section .section-intro h2,
   .wedding-faq .section-intro h2 {
