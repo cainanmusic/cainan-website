@@ -58,23 +58,41 @@
 
 <main>
 
-  <!-- ============ PAGE HEADER ============ -->
-  <section class="page-header">
-    <div class="container">
-      <span class="accent">[ gigs ]</span>
-      <h1>Coming Up</h1>
-      <p class="lede">Where I'm playing this week. Updated every Monday.</p>
-    </div>
-  </section>
+  <!-- ============ GIGS: one continuous dark/red gradient, header to
+       footer, matching the Song List page. A white-outlined card for
+       every day in the rolling month - grey "Booked" pill, red pill
+       with venue/time/location, or a quiet placeholder if nothing's on. ============ -->
+  <div class="gigs-main">
+    <section class="gigs-hero">
+      <div class="container">
+        <span class="accent">Come see me live</span>
+        <h1>Upcoming Gigs</h1>
+        <p class="lede">Where I'm playing over the next month. Updated every Monday.</p>
+      </div>
+    </section>
 
-  <!-- ============ GIGS (functionality-only placeholder - full design
-       to come once the live data pipeline is confirmed working) ============ -->
-  <section class="gigs-plain">
-    <div class="container">
-      <div id="gigsStatus" class="gigs-status">Loading this week's gigs&hellip;</div>
-      <ul id="gigsList" class="gigs-plain-list" hidden></ul>
+    <section class="gigs-list">
+      <div class="container">
+        <div id="gigsStatus" class="gigs-status">Loading this month's gigs&hellip;</div>
+        <div id="gigsGrid" class="gigs-grid" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ Mobile-only gig detail pop-up - a phone-calendar-style
+       tap target: on narrow screens each day is just a tiny date + a
+       truncated chip, and tapping one opens this instead of expanding
+       inline (there's no room for that at 7-across). ============ -->
+  <div id="gigModal" class="gig-modal" hidden>
+    <button type="button" class="gig-modal-backdrop" aria-label="Close"></button>
+    <div class="gig-modal-card" role="dialog" aria-modal="true" aria-labelledby="gigModalVenue">
+      <button type="button" class="gig-modal-close" aria-label="Close">&times;</button>
+      <div id="gigModalDate" class="gig-modal-date"></div>
+      <div id="gigModalVenue" class="gig-modal-venue"></div>
+      <div id="gigModalTime" class="gig-modal-time"></div>
+      <div id="gigModalLocation" class="gig-modal-location"></div>
     </div>
-  </section>
+  </div>
 
 </main>
 
@@ -156,47 +174,169 @@
     });
   }
 
-  // ---------- Gigs: functionality-only for now ----------
-  // This just proves the data pipeline works end to end. The real
-  // week-by-week / calendar-style design comes once this is confirmed
-  // working reliably.
+  // ---------- Gigs: one continuous month of day cards ----------
+  // Every day in the rolling window gets a card, even days with nothing
+  // on - a Booked pill (grey), a full gig pill (red: venue/time/location),
+  // or a quiet "nothing on" placeholder. No week dividers - just one
+  // continuous run of cards in date order.
   (function () {
     var statusEl = document.getElementById('gigsStatus');
-    var listEl = document.getElementById('gigsList');
+    var gridEl = document.getElementById('gigsGrid');
+    var isMobile = window.matchMedia('(max-width: 560px)');
+
+    // ---------- Mobile gig detail pop-up ----------
+    // On a phone there's no room to expand a day inline (7 across), so a
+    // tap opens this instead - closer to how a phone calendar app shows
+    // a day's full event on top of the month view.
+    var modal = document.getElementById('gigModal');
+    var modalDate = document.getElementById('gigModalDate');
+    var modalVenue = document.getElementById('gigModalVenue');
+    var modalTime = document.getElementById('gigModalTime');
+    var modalLocation = document.getElementById('gigModalLocation');
+
+    function openGigModal(dateLabel, day) {
+      modalDate.textContent = dateLabel;
+      modalVenue.textContent = day.venue || '';
+      modalTime.textContent = day.time || '';
+      modalLocation.textContent = day.location || '';
+      modal.hidden = false;
+    }
+    function closeGigModal() { modal.hidden = true; }
+    modal.querySelector('.gig-modal-backdrop').addEventListener('click', closeGigModal);
+    modal.querySelector('.gig-modal-close').addEventListener('click', closeGigModal);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeGigModal();
+    });
+
+    // These dates are fixed Brisbane calendar dates from the Worker - they
+    // must read the same regardless of the visitor's own timezone, so
+    // every Date here is anchored to UTC (never local time) and every
+    // read-back uses the UTC getters/formatters to match.
+    function addDays(dateStr, n) {
+      var d = new Date(dateStr + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function buildCard(dateStr, day) {
+      var d = new Date(dateStr + 'T00:00:00Z');
+      var weekday = d.toLocaleDateString('en-AU', { weekday: 'short', timeZone: 'UTC' }).toUpperCase();
+      var dayNum = d.getUTCDate();
+      var month = d.toLocaleDateString('en-AU', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+
+      var card = document.createElement('div');
+      card.className = 'gig-card';
+
+      var dateBlock = document.createElement('div');
+      dateBlock.className = 'gig-date';
+      dateBlock.innerHTML =
+        '<span class="gig-weekday">' + weekday + '</span>' +
+        '<span class="gig-daynum">' + dayNum + '</span>' +
+        '<span class="gig-month">' + month + '</span>';
+      card.appendChild(dateBlock);
+
+      var rule = document.createElement('hr');
+      rule.className = 'dotted-rule on-dark';
+      card.appendChild(rule);
+
+      if (!day) {
+        card.classList.add('is-empty');
+        var empty = document.createElement('div');
+        empty.className = 'gig-empty-note';
+        empty.textContent = 'Nothing on';
+        card.appendChild(empty);
+      } else if (day.status === 'booked') {
+        var booked = document.createElement('div');
+        booked.className = 'gig-pill is-booked';
+        booked.textContent = 'Booked';
+        card.appendChild(booked);
+      } else {
+        // Collapsed by default - just the venue name, so the whole week
+        // stays scannable. Clicking/tapping reveals the time + location.
+        var pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'gig-pill is-live';
+        pill.setAttribute('aria-expanded', 'false');
+
+        var venue = document.createElement('span');
+        venue.className = 'gig-venue';
+        venue.textContent = day.venue || '';
+        pill.appendChild(venue);
+
+        var chevron = document.createElement('span');
+        chevron.className = 'gig-chevron';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.textContent = '\u25be'; // small down-triangle
+        pill.appendChild(chevron);
+
+        var details = document.createElement('span');
+        details.className = 'gig-details';
+        if (day.time) {
+          var time = document.createElement('span');
+          time.className = 'gig-time';
+          time.textContent = day.time;
+          details.appendChild(time);
+        }
+        if (day.location) {
+          var location = document.createElement('span');
+          location.className = 'gig-location';
+          location.textContent = day.location;
+          details.appendChild(location);
+        }
+        pill.appendChild(details);
+
+        var dateLabel = weekday + ' ' + dayNum + ' ' + month;
+        pill.addEventListener('click', function () {
+          if (isMobile.matches) {
+            openGigModal(dateLabel, day);
+            return;
+          }
+          var isOpen = pill.classList.toggle('is-open');
+          pill.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        card.appendChild(pill);
+      }
+
+      return card;
+    }
 
     fetch('/api/gigs')
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        // The site now publishes a rolling month of weeks, not just one.
         var weeks = data && Array.isArray(data.weeks) ? data.weeks : [];
-        var days = [];
-        weeks.forEach(function (week) {
-          if (week && Array.isArray(week.days)) days = days.concat(week.days);
-        });
-        if (!days.length) {
+        if (!weeks.length) {
           statusEl.textContent = "Nothing published yet - check back soon.";
           return;
         }
-        statusEl.hidden = true;
-        listEl.hidden = false;
-        days.forEach(function (day) {
-          var li = document.createElement('li');
-          var dateLabel = new Date(day.date + 'T00:00:00').toLocaleDateString('en-AU', {
-            weekday: 'short', day: 'numeric', month: 'short'
-          });
-          if (day.status === 'booked') {
-            li.textContent = dateLabel + ' \u2014 Booked';
-          } else {
-            var parts = [dateLabel, '\u2014', day.venue || ''];
-            if (day.time) parts.push('\u00b7', day.time);
-            if (day.location) parts.push('\u00b7', day.location);
-            li.textContent = parts.join(' ');
+
+        // Index every day we actually have data for, by date.
+        var byDate = {};
+        weeks.forEach(function (week) {
+          if (week && Array.isArray(week.days)) {
+            week.days.forEach(function (day) {
+              if (day && day.date) byDate[day.date] = day;
+            });
           }
-          listEl.appendChild(li);
         });
+
+        // Walk every date from the first week's start to the last week's
+        // end, continuously - one card per day, whether or not it has data.
+        var sorted = weeks.slice().sort(function (a, b) { return a.weekOf.localeCompare(b.weekOf); });
+        var start = sorted[0].weekOf;
+        var end = addDays(sorted[sorted.length - 1].weekOf, 6);
+
+        statusEl.hidden = true;
+        gridEl.hidden = false;
+
+        var cursor = start;
+        while (cursor <= end) {
+          gridEl.appendChild(buildCard(cursor, byDate[cursor]));
+          cursor = addDays(cursor, 1);
+        }
       })
       .catch(function () {
-        statusEl.textContent = "Couldn't load this week's gigs right now - please check back shortly.";
+        statusEl.textContent = "Couldn't load this month's gigs right now - please check back shortly.";
       });
   })();
 </script>

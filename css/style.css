@@ -1601,16 +1601,266 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 .wedding-enquiry { padding: 0 0 110px; }
 .wedding-enquiry .enquiry-form { max-width: 640px; margin: 0 auto; }
 
-/* ---------- Gigs page: functionality-only placeholder ----------
-   Deliberately plain - the real calendar/week design comes once the
-   live data pipeline (Google Calendar -> Worker -> this page) is
-   confirmed working. Safe to delete/replace entirely during the
-   design pass. */
-.gigs-plain { padding: 20px 0 120px; }
-.gigs-status { color: var(--color-grey-600); font-size: 1rem; }
-.gigs-plain-list { list-style: none; margin: 0; padding: 0; max-width: 640px; }
-.gigs-plain-list li {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-grey-300);
-  font-size: 1rem;
+/* ---------- Gigs page: dark/red gradient, same treatment as the Song
+   List page, with white-outlined day cards running the whole page. ---------- */
+.site-header:has(+ .gigs-main) {
+  background: var(--color-black);
+  border-bottom-color: transparent;
+}
+.gigs-main {
+  position: relative;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 38%, rgba(163, 0, 0, 0.40), transparent 68%),
+    linear-gradient(180deg,
+      var(--color-black) 0%,
+      var(--color-near-black) 25%,
+      var(--color-near-black) 60%,
+      var(--color-black) 100%);
+}
+.gigs-hero {
+  text-align: center;
+  padding: 140px 0 70px;
+  color: var(--color-white);
+}
+.gigs-hero .accent { margin-bottom: 10px; }
+.gigs-hero h1 { color: var(--color-white); }
+.gigs-hero .lede {
+  max-width: 620px;
+  margin: 20px auto 0;
+  font-size: 1.05rem;
+  color: var(--color-grey-on-dark);
+}
+.gigs-status { color: var(--color-grey-on-dark); font-size: 1rem; text-align: center; padding: 0 0 120px; }
+
+.gigs-list { padding: 0 0 120px; }
+/* Every published week is always exactly 7 days, Monday to Sunday, so a
+   flat 7-column grid lines every row up to a real calendar week with no
+   partial rows - no week-heading text needed for that to read clearly.
+   Narrower screens step down to fewer columns since 7 gets too cramped
+   to read a venue name in. */
+.gigs-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .gigs-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+}
+
+/* Each day gets its own white-outlined card: date up top, then either a
+   grey "booked" pill, a red pill (collapsed to just the venue name,
+   click/tap to reveal time + location), or a quiet placeholder when
+   nothing's on. */
+.gig-card {
+  /* Grid items default to a minimum width of their content's un-wrapped
+     size, which would stop a long venue name from ever letting its
+     column shrink below that - even with overflow/ellipsis set on the
+     text itself. min-width: 0 removes that floor so the 7-column mobile
+     grid can actually compress each cell down to the track's share. */
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius);
+  padding: 16px 10px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+}
+.gig-date { color: var(--color-white); width: 100%; }
+.gig-date .gig-weekday,
+.gig-date .gig-month {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-grey-on-dark);
+}
+.gig-date .gig-daynum {
+  display: block;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  margin: 2px 0;
+}
+.gig-card hr.dotted-rule { width: 100%; margin: 12px 0; }
+
+.gig-pill.is-booked {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius);
+  padding: 12px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-grey-on-dark);
+}
+
+/* A live gig's pill is a real <button> so it's keyboard/tap accessible.
+   Collapsed, it shows just the venue name (per Cainan's request to keep
+   the calendar scannable) with a small chevron hint; clicking toggles
+   .is-open, which reveals the time + location underneath. */
+.gig-pill.is-live {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  background: var(--color-red);
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  color: var(--color-white);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.gig-pill.is-live:hover,
+.gig-pill.is-live:focus-visible { background: var(--color-red-bright); }
+.gig-pill.is-live .gig-venue {
+  display: block;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+.gig-pill.is-live .gig-chevron {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+.gig-pill.is-live.is-open .gig-chevron { transform: rotate(180deg); }
+.gig-pill.is-live .gig-details {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+.gig-pill.is-live.is-open .gig-details { display: block; }
+.gig-pill.is-live .gig-time {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.92;
+  margin-bottom: 4px;
+}
+.gig-pill.is-live .gig-location {
+  display: block;
+  font-size: 0.74rem;
+  opacity: 0.85;
+  line-height: 1.35;
+}
+
+.gig-card.is-empty { border-color: rgba(255, 255, 255, 0.12); background: transparent; }
+.gig-card.is-empty .gig-date { opacity: 0.55; }
+.gig-empty-note {
+  width: 100%;
+  padding: 12px 6px;
+  font-size: 0.78rem;
+  color: var(--color-grey-on-dark);
+  opacity: 0.6;
+}
+
+/* ---------- Mobile: a real 7-day-week grid like a phone calendar app -
+   tiny date + a truncated chip preview per cell, tap opens the full
+   details in a pop-up card instead of expanding inline (there's no room
+   for that here). ---------- */
+@media (max-width: 560px) {
+  .gigs-grid { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .gig-card { padding: 8px 3px 10px; }
+  .gig-date .gig-weekday { font-size: 0.5rem; }
+  .gig-date .gig-month { display: none; } /* no duplicate day numbers within one 28-day window, so this is safe to drop for space */
+  .gig-date .gig-daynum { font-size: 1.05rem; margin: 1px 0; }
+  .gig-card hr.dotted-rule { margin: 6px 0; }
+  .gig-pill.is-booked { padding: 6px 2px; font-size: 0.55rem; letter-spacing: 0.02em; }
+  .gig-pill.is-live { padding: 6px 2px; }
+  .gig-pill.is-live .gig-venue {
+    font-size: 0.6rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The chevron + inline details never show on mobile - a tap opens the
+     pop-up card (#gigModal) instead, so there's nothing to expand here. */
+  .gig-pill.is-live .gig-chevron,
+  .gig-pill.is-live .gig-details { display: none !important; }
+  .gig-empty-note { padding: 6px 2px; font-size: 0; } /* dash-only: "Nothing on" doesn't fit a 45px cell */
+  .gig-empty-note::after { content: "\2013"; font-size: 0.75rem; }
+}
+
+/* ---------- Mobile gig detail pop-up ---------- */
+.gig-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.gig-modal[hidden] { display: none; }
+.gig-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  border: none;
+  padding: 0;
+}
+.gig-modal-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 320px;
+  background: var(--color-red);
+  border-radius: var(--radius);
+  padding: 30px 26px;
+  color: var(--color-white);
+  text-align: center;
+}
+.gig-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: none;
+  color: var(--color-white);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.gig-modal-date {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 12px;
+}
+.gig-modal-venue {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  margin-bottom: 16px;
+}
+.gig-modal-time {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+.gig-modal-location {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  line-height: 1.4;
 }
