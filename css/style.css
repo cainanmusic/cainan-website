@@ -242,31 +242,76 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 
 .nav-toggle { display: none; }
 
-/* ---------- Mobile nav panel ---------- */
+/* Hand-drawn "play" triangle, reused as-is from .package-pills li::before,
+   sitting just before the word "Menu" - CAINAN's own icon in place of a
+   plain "+". */
+.nav-toggle-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A0000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 4.4 C 7.1 4.4 7 4.7 7 5 L 6.9 18.7 C 6.9 19.1 7.2 19.3 7.5 19.1 L 18.2 12.3 C 18.6 12 18.6 11.6 18.2 11.3 L 7.5 4.5 C 7.5 4.5 7.4 4.4 7.4 4.4 Z'/%3E%3Cpath d='M6.6 19.6 C 6.5 20 6.4 20.4 6.3 20.7'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* ---------- Mobile nav: full-screen takeover ----------
+   Opens as a fixed, full-screen panel (not a small dropdown), links
+   centred both ways and divided by solid rules - built from the
+   freshman.tv / outline.global full-screen references, run through
+   CAINAN's own dark/red palette. A script moves this panel to be a
+   direct child of <body> on load (see the inline script at the bottom
+   of the page) - .site-header's backdrop-filter makes it a containing
+   block for position:fixed descendants, which would otherwise shrink
+   this panel down to the header's own small box instead of the full
+   screen. Its z-index sits just under the header's (100), so the
+   header - logo and the now-"Close" button - stays visible and usable
+   on top of the open panel. */
 .mobile-nav {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
   flex-direction: column;
-  padding: 6px 24px 20px;
-  background: var(--color-near-black);
-  border-top: 1px solid rgba(255,255,255,0.08);
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 100px 28px 48px;
+  background: var(--color-black);
+  overflow-y: auto;
 }
 .mobile-nav.open { display: flex; }
 .mobile-nav a {
-  padding: 15px 0;
-  font-size: 0.95rem;
-  font-weight: 700;
+  width: 100%;
+  max-width: 280px;
+  padding: 16px 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   color: var(--color-white);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
 }
-.mobile-nav .btn { margin-top: 16px; justify-content: center; }
+.mobile-nav a:not(.btn):last-of-type { border-bottom: none; }
+.mobile-nav a:not(.btn):hover { color: var(--color-red-bright); }
+.mobile-nav .btn {
+  margin-top: 26px;
+  width: 100%;
+  max-width: 220px;
+  justify-content: center;
+  border-bottom: none;
+}
+
+/* Stops the page behind the full-screen menu from scrolling while it's open. */
+body.nav-open { overflow: hidden; }
 
 @media (max-width: 900px) {
   nav.main-nav.nav-left { display: none; }
   .nav-right { display: none; }
   .nav-toggle {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     grid-column: 3;
     justify-self: end;
     color: var(--color-white);
