@@ -2032,6 +2032,32 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   .music-gallery-grid { column-count: 1; }
 }
 
+/* "View More Photos" collapse: same pattern as the Weddings page reviews
+   collapse - JS measures the real rendered height down to #galleryFold
+   (roughly the end of the 3rd row) and sets max-height on this wrapper to
+   match, so it stays accurate across breakpoints. The fade (rather than a
+   hard cut) covers the normal masonry case where a shorter column's next
+   tile gets clipped mid-image at the fold. */
+.gallery-collapse {
+  position: relative;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+  overflow-anchor: none;
+}
+.gallery-collapse::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, rgba(20, 20, 21, 0), var(--color-near-black));
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.gallery-collapse.expanded::after { opacity: 0; }
+.gallery-toggle-row { text-align: center; margin-top: 40px; }
+
 /* ---------- Singles mosaic (scattered, Outline-style) ---------- */
 .singles-mosaic {
   position: relative;
@@ -2113,9 +2139,8 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 /* ---------- Journey / busking callout ---------- */
 .journey-callout {
   margin-top: 32px;
-  border-top: 1px solid rgba(255,255,255,0.15);
   border-bottom: 1px solid rgba(255,255,255,0.15);
-  padding: 36px 0;
+  padding: 0 0 36px;
 }
 .journey-callout blockquote {
   font-family: var(--font-heading);

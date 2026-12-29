@@ -263,30 +263,42 @@
         <h2>The Journey So Far</h2>
         <p class="lede">A few snapshots from stages, studios and busking spots along the
            way, plus a little video for good measure.</p>
+        <!-- Collapses to roughly the first 3 rows; #galleryFold marks where the
+             fold sits and js-gallery-collapse.js (inline, near the end of the
+             page) measures its real rendered bottom edge to set the collapsed
+             height - same "see more / view less" pattern as the reviews
+             collapse on the Weddings page. -->
+        <div class="gallery-collapse" id="galleryCollapse">
         <div class="music-gallery-grid">
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-live-show-colour-stage-lighting.jpg"
-                 alt="Cainan performing live under colourful stage lighting" loading="lazy">
+                 alt="Cainan performing live under colourful stage lighting"
+                 width="1600" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-busking-guitar-golden-hour-black-white.jpg"
-                 alt="Cainan busking with an acoustic guitar at golden hour, black and white" loading="lazy">
+                 alt="Cainan busking with an acoustic guitar at golden hour, black and white"
+                 width="1333" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" id="galleryFold">
             <img src="images/original-music/cainan-live-stage-crowd-view-colour.jpg"
-                 alt="Cainan performing on stage in front of a large crowd" loading="lazy">
+                 alt="Cainan performing on stage in front of a large crowd"
+                 width="2000" height="1333" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-live-duo-performance-colourful-stage.jpg"
-                 alt="Cainan performing live on stage with another musician" loading="lazy">
+                 alt="Cainan performing live on stage with another musician"
+                 width="1600" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-outdoor-portrait-bright-sky.jpg"
-                 alt="Outdoor portrait of Cainan against a bright sky" loading="lazy">
+                 alt="Outdoor portrait of Cainan against a bright sky"
+                 width="2000" height="1125" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-backstage-candid-black-white.jpg"
-                 alt="Candid backstage photo of Cainan, black and white" loading="lazy">
+                 alt="Candid backstage photo of Cainan, black and white"
+                 width="1600" height="2000" loading="lazy">
           </figure>
           <div class="music-gallery-tile music-gallery-tile--video is-upcoming" role="img"
                aria-label="A short video from the journey, coming soon">
@@ -298,28 +310,40 @@
           </div>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-live-performance-close-up-colour.jpg"
-                 alt="Close up of Cainan singing and playing guitar on stage" loading="lazy">
+                 alt="Close up of Cainan singing and playing guitar on stage"
+                 width="2000" height="1975" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-home-studio-session-colour.jpg"
-                 alt="Cainan working on a song in his home studio" loading="lazy">
+                 alt="Cainan working on a song in his home studio"
+                 width="1333" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-live-vocal-performance-black-white.jpg"
-                 alt="Cainan singing live on stage, black and white" loading="lazy">
+                 alt="Cainan singing live on stage, black and white"
+                 width="1600" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-acoustic-guitar-car-hood-casual.jpg"
-                 alt="Cainan sitting with his acoustic guitar on the hood of a car" loading="lazy">
+                 alt="Cainan sitting with his acoustic guitar on the hood of a car"
+                 width="1333" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-casual-portrait-cap-glasses.jpg"
-                 alt="Casual portrait of Cainan wearing a cap and glasses" loading="lazy">
+                 alt="Casual portrait of Cainan wearing a cap and glasses"
+                 width="1600" height="2000" loading="lazy">
           </figure>
           <figure class="music-gallery-tile">
             <img src="images/original-music/cainan-outdoor-portrait-smiling-autumn.jpg"
-                 alt="Outdoor portrait of Cainan smiling" loading="lazy">
+                 alt="Outdoor portrait of Cainan smiling"
+                 width="1333" height="2000" loading="lazy">
           </figure>
+        </div>
+        </div>
+        <div class="gallery-toggle-row">
+          <button type="button" class="btn btn-solid" id="galleryToggle">
+            View More Photos <span class="arrow">&darr;</span>
+          </button>
         </div>
       </div>
     </section>
@@ -481,6 +505,68 @@
       }
     });
   });
+
+  // ---------- Gallery: collapse to roughly the first 3 rows, "View More
+  // Photos" expands, "View Less" collapses back - same pattern as the
+  // reviews collapse on the Weddings page. ----------
+  (function () {
+    var collapse = document.getElementById('galleryCollapse');
+    var fold = document.getElementById('galleryFold');
+    var toggle = document.getElementById('galleryToggle');
+    if (!collapse || !fold || !toggle) return;
+    var expanded = false;
+
+    function collapsedHeight() {
+      var gridTop = collapse.getBoundingClientRect().top;
+      var foldBottom = fold.getBoundingClientRect().bottom;
+      return Math.ceil(foldBottom - gridTop);
+    }
+
+    function setCollapsedHeight() {
+      if (expanded) return;
+      collapse.style.maxHeight = collapsedHeight() + 'px';
+    }
+
+    setCollapsedHeight();
+    window.addEventListener('load', setCollapsedHeight);
+    window.addEventListener('resize', setCollapsedHeight);
+    // Photos load lazily and have no reserved space until they do, so the
+    // fold's real position can shift as each one finishes loading - keep
+    // the collapsed height in sync with whichever images have landed.
+    collapse.querySelectorAll('img').forEach(function (img) {
+      if (img.complete) return;
+      img.addEventListener('load', setCollapsedHeight);
+    });
+
+    function expand() {
+      expanded = true;
+      collapse.classList.add('expanded');
+      collapse.style.maxHeight = collapse.scrollHeight + 'px';
+      window.setTimeout(function () { if (expanded) collapse.style.maxHeight = 'none'; }, 500);
+      toggle.classList.remove('btn-solid');
+      toggle.classList.add('btn-outline-light');
+      toggle.innerHTML = 'View Less <span class="arrow">&uarr;</span>';
+    }
+
+    function collapseBack() {
+      collapse.style.maxHeight = collapse.scrollHeight + 'px';
+      collapse.offsetHeight; // force reflow
+      expanded = false;
+      collapse.classList.remove('expanded');
+      collapse.style.maxHeight = collapsedHeight() + 'px';
+      toggle.classList.remove('btn-outline-light');
+      toggle.classList.add('btn-solid');
+      toggle.innerHTML = 'View More Photos <span class="arrow">&darr;</span>';
+      var isPhone = window.matchMedia('(max-width: 640px)').matches;
+      window.setTimeout(function () {
+        toggle.closest('section').scrollIntoView({ behavior: isPhone ? 'instant' : 'smooth', block: 'start' });
+      }, isPhone ? 520 : 50);
+    }
+
+    toggle.addEventListener('click', function () {
+      if (expanded) { collapseBack(); } else { expand(); }
+    });
+  })();
 
   // ---------- Instagram feed: live once connected, a follow button until then ----------
   (function () {
