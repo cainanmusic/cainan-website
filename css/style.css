@@ -394,7 +394,7 @@ body.nav-open { overflow: hidden; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center 20%;
 }
 .hero-media-bg::after {
   content: "";
