@@ -269,71 +269,71 @@
              height - same "see more / view less" pattern as the reviews
              collapse on the Weddings page. -->
         <div class="gallery-collapse" id="galleryCollapse">
-        <div class="music-gallery-grid">
-          <figure class="music-gallery-tile">
+        <div class="music-gallery-grid" id="musicGallery">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: performing live under colourful stage lighting, enlarged">
             <img src="images/original-music/cainan-live-show-colour-stage-lighting.jpg"
                  alt="Cainan performing live under colourful stage lighting"
                  width="1600" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: busking with an acoustic guitar at golden hour, enlarged">
             <img src="images/original-music/cainan-busking-guitar-golden-hour-black-white.jpg"
                  alt="Cainan busking with an acoustic guitar at golden hour, black and white"
                  width="1333" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile" id="galleryFold">
+          <figure class="music-gallery-tile" id="galleryFold" tabindex="0" role="button" aria-label="Open photo: performing on stage in front of a large crowd, enlarged">
             <img src="images/original-music/cainan-live-stage-crowd-view-colour.jpg"
                  alt="Cainan performing on stage in front of a large crowd"
                  width="2000" height="1333" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: performing live on stage with another musician, enlarged">
             <img src="images/original-music/cainan-live-duo-performance-colourful-stage.jpg"
                  alt="Cainan performing live on stage with another musician"
                  width="1600" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: outdoor portrait against a bright sky, enlarged">
             <img src="images/original-music/cainan-outdoor-portrait-bright-sky.jpg"
                  alt="Outdoor portrait of Cainan against a bright sky"
                  width="2000" height="1125" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: candid backstage photo, enlarged">
             <img src="images/original-music/cainan-backstage-candid-black-white.jpg"
                  alt="Candid backstage photo of Cainan, black and white"
                  width="1600" height="2000" loading="lazy">
           </figure>
-          <div class="music-gallery-tile music-gallery-tile--video is-upcoming" role="img"
-               aria-label="A short video from the journey, coming soon">
+          <div class="music-gallery-tile music-gallery-tile--video is-upcoming" tabindex="0" role="button"
+               aria-label="Open video placeholder: a short video from the journey, coming soon, enlarged">
             <span class="video-card-tag">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:12px;height:12px;"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
               Video
             </span>
             <h3 class="video-card-title">Coming Soon</h3>
           </div>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: close up singing and playing guitar on stage, enlarged">
             <img src="images/original-music/cainan-live-performance-close-up-colour.jpg"
                  alt="Close up of Cainan singing and playing guitar on stage"
                  width="2000" height="1975" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: working on a song in the home studio, enlarged">
             <img src="images/original-music/cainan-home-studio-session-colour.jpg"
                  alt="Cainan working on a song in his home studio"
                  width="1333" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: singing live on stage, enlarged">
             <img src="images/original-music/cainan-live-vocal-performance-black-white.jpg"
                  alt="Cainan singing live on stage, black and white"
                  width="1600" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: sitting with an acoustic guitar on a car hood, enlarged">
             <img src="images/original-music/cainan-acoustic-guitar-car-hood-casual.jpg"
                  alt="Cainan sitting with his acoustic guitar on the hood of a car"
                  width="1333" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: casual portrait wearing a cap and glasses, enlarged">
             <img src="images/original-music/cainan-casual-portrait-cap-glasses.jpg"
                  alt="Casual portrait of Cainan wearing a cap and glasses"
                  width="1600" height="2000" loading="lazy">
           </figure>
-          <figure class="music-gallery-tile">
+          <figure class="music-gallery-tile" tabindex="0" role="button" aria-label="Open photo: outdoor portrait smiling, enlarged">
             <img src="images/original-music/cainan-outdoor-portrait-smiling-autumn.jpg"
                  alt="Outdoor portrait of Cainan smiling"
                  width="1333" height="2000" loading="lazy">
@@ -347,6 +347,28 @@
         </div>
       </div>
     </section>
+
+    <!-- ============ GALLERY LIGHTBOX ============ -->
+    <!-- Same component as the Weddings/Events page galleries. The "Coming
+         Soon" video tile has no real photo, so its slide shows the same
+         placeholder graphic as the grid tile instead of an image - see
+         #lightboxPlaceholder and the js-gallery-lightbox block below. -->
+    <div class="lightbox" id="musicGalleryLightbox" aria-hidden="true">
+      <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+      <button class="lightbox-prev" type="button" aria-label="Previous photo">&larr;</button>
+      <figure class="lightbox-figure">
+        <img id="musicLightboxImage" src="" alt="">
+        <div class="lightbox-placeholder" id="musicLightboxPlaceholder" hidden>
+          <span class="video-card-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:12px;height:12px;"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Video
+          </span>
+          <h3 class="video-card-title">Coming Soon</h3>
+        </div>
+        <figcaption class="lightbox-caption" id="musicLightboxCaption"></figcaption>
+      </figure>
+      <button class="lightbox-next" type="button" aria-label="Next photo">&rarr;</button>
+    </div>
 
     <hr class="dotted-rule on-dark">
 
@@ -565,6 +587,76 @@
 
     toggle.addEventListener('click', function () {
       if (expanded) { collapseBack(); } else { expand(); }
+    });
+  })();
+
+  // ---------- Gallery lightbox: click (or Enter/Space) a photo to browse all
+  // of them - same component as the Weddings/Events page galleries. The
+  // "Coming Soon" video tile has no real photo, so its slide swaps in the
+  // placeholder graphic instead of an image. ----------
+  (function () {
+    var gallery = document.getElementById('musicGallery');
+    if (!gallery) return;
+    var items = Array.prototype.slice.call(gallery.querySelectorAll('.music-gallery-tile'));
+    var lightbox = document.getElementById('musicGalleryLightbox');
+    var lightboxImage = document.getElementById('musicLightboxImage');
+    var lightboxPlaceholder = document.getElementById('musicLightboxPlaceholder');
+    var lightboxCaption = document.getElementById('musicLightboxCaption');
+    var closeBtn = lightbox.querySelector('.lightbox-close');
+    var prevBtn = lightbox.querySelector('.lightbox-prev');
+    var nextBtn = lightbox.querySelector('.lightbox-next');
+    var currentIndex = 0;
+
+    function show(index) {
+      currentIndex = (index + items.length) % items.length;
+      var img = items[currentIndex].querySelector('img');
+      if (img) {
+        lightboxImage.src = img.src;
+        lightboxImage.alt = img.alt;
+        lightboxImage.hidden = false;
+        lightboxPlaceholder.hidden = true;
+      } else {
+        lightboxImage.hidden = true;
+        lightboxImage.src = '';
+        lightboxPlaceholder.hidden = false;
+      }
+      lightboxCaption.textContent = (currentIndex + 1) + ' / ' + items.length;
+    }
+
+    function open(index) {
+      show(index);
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    items.forEach(function (item, index) {
+      item.addEventListener('click', function () { open(index); });
+      item.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(index);
+        }
+      });
+    });
+
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', function () { show(currentIndex - 1); });
+    nextBtn.addEventListener('click', function () { show(currentIndex + 1); });
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(currentIndex - 1);
+      if (e.key === 'ArrowRight') show(currentIndex + 1);
     });
   })();
 

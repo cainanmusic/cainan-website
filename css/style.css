@@ -1279,11 +1279,29 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   filter: none;
   border-radius: 8px;
 }
+/* The explicit display:block above would otherwise override the browser's
+   default [hidden] handling - needed for #musicLightboxImage, which toggles
+   hidden on/off when a slide has no real photo (the "Coming Soon" tile). */
+.lightbox-figure img[hidden] { display: none; }
 .lightbox-caption {
   margin-top: 14px;
   color: var(--color-grey-on-dark);
   font-size: 0.85rem;
   text-align: center;
+}
+/* Stand-in slide for a lightbox item with no real photo yet (the Original
+   Music gallery's "Coming Soon" video tile) - same look as its grid tile,
+   just scaled up to a normal lightbox viewing size. */
+.lightbox-placeholder {
+  width: min(70vw, 640px);
+  aspect-ratio: 4 / 3;
+  max-height: 78vh;
+  border-radius: 8px;
+  background: repeating-linear-gradient(45deg, #1c1c1e, #1c1c1e 10px, #242426 10px, #242426 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
 }
 .lightbox-close,
 .lightbox-prev,
@@ -1987,6 +2005,7 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.12);
+  cursor: zoom-in;
 }
 .music-gallery-tile img {
   display: block;
