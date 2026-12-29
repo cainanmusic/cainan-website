@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Song Selection | CAINAN MUSIC</title>
+<meta name="description" content="Let Cainan know your song choices for each part of your wedding or event day.">
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <nav class="main-nav nav-left" aria-label="Main navigation left">
+      <ul>
+        <li><a href="/weddings">Weddings</a></li>
+        <li><a href="/events">Events</a></li>
+        <li><a href="/original-music">Original Music</a></li>
+      </ul>
+    </nav>
+
+    <a href="/" class="logo">
+      <img src="images/logo/cainan-white.svg" alt="CAINAN">
+    </a>
+
+    <div class="nav-right">
+      <nav class="main-nav" aria-label="Main navigation right">
+        <ul>
+          <li><a href="/song-list">Song List</a></li>
+          <li><a href="/gigs">Gigs</a></li>
+        </ul>
+      </nav>
+      <a href="/contact" class="btn btn-solid">Contact</a>
+    </div>
+
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span class="nav-toggle-icon" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span></button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/weddings">Weddings</a>
+    <a href="/events">Events</a>
+    <a href="/original-music">Original Music</a>
+    <a href="/song-list">Song List</a>
+    <a href="/gigs">Gigs</a>
+    <a href="/contact" class="btn btn-solid">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ INTRO ============ -->
+  <section class="form-page-hero">
+    <div class="container">
+      <span class="accent">[ for my booked couples ]</span>
+      <h1>Your Song Selection</h1>
+      <p class="intro-copy">Let me know your song choices for each part of your day below. The more
+         detail the better, and don't worry if you're still deciding on a few, just fill in what
+         you've got and I'll follow up on anything I need.</p>
+    </div>
+  </section>
+
+  <!-- ============ FORM ============ -->
+  <!-- Private, unlinked page for booked clients - no nav link, no sitemap entry,
+       noindex in <head>. Wired up to Web3Forms, same access key as the
+       contact page. -->
+  <section class="song-select-section">
+    <div class="container">
+      <form class="enquiry-form" id="songSelectionForm">
+        <input type="hidden" name="access_key" value="53350051-822a-4485-ad2e-9299a7b750b3">
+        <input type="hidden" name="subject" value="New song selection submission from a wedding/event client">
+        <input type="hidden" name="from_name" value="Cainan Music website">
+        <input type="checkbox" name="botcheck" class="hidden-field" tabindex="-1" autocomplete="off">
+
+        <div class="form-row">
+          <label>First Name
+            <input type="text" name="first_name" required>
+          </label>
+          <label>Last Name
+            <input type="text" name="last_name" required>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>Email
+            <input type="email" name="email" required>
+          </label>
+          <label>Wedding / Event Date (optional)
+            <input type="date" name="event_date">
+          </label>
+        </div>
+
+        <label>Aisle / Entrance Song
+          <input type="text" name="aisle_song" placeholder="Song title and artist">
+        </label>
+        <label>How would you like your aisle song played?
+          <select name="aisle_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>Signing Of Registry
+          <input type="text" name="signing_song" placeholder="Song title and artist">
+        </label>
+        <p class="form-hint">Please enter your preferred signing song, plus one backup in case this runs longer.</p>
+        <label>How would you like your signing song played?
+          <select name="signing_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>Recessional Song
+          <input type="text" name="recessional_song" placeholder="Song title and artist">
+        </label>
+        <p class="form-hint">This is the big moment, choose a song for when you walk back down the aisle at the end of your ceremony.</p>
+
+        <label>Champagne Tower Song (If Applicable)
+          <input type="text" name="champagne_song" placeholder="Song title and artist">
+        </label>
+        <label>How would you like this played?
+          <select name="champagne_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>Entrance To Reception Song/s (If Applicable)
+          <input type="text" name="reception_entrance_song" placeholder="Song title and artist">
+        </label>
+        <p class="form-hint">Your grand entrance, you can list multiple songs for you and your bridal party.</p>
+
+        <label>Cake Cutting Song (If Applicable)
+          <input type="text" name="cake_cutting_song" placeholder="Song title and artist">
+        </label>
+        <label>How would you like your cake cutting music played?
+          <select name="cake_cutting_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>First Dance Song (If Applicable)
+          <input type="text" name="first_dance_song" placeholder="Song title and artist">
+        </label>
+        <label>How would you like your first dance song played?
+          <select name="first_dance_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>Other Dances Song (If Applicable)
+          <input type="text" name="other_dances_song" placeholder="Song title and artist">
+        </label>
+        <p class="form-hint">Father + Daughter / Mother + Son.</p>
+        <label>How would you like this played?
+          <select name="other_dances_mode">
+            <option value="Live (Played By Me)">Live (Played By Me)</option>
+            <option value="Spotify">Spotify</option>
+          </select>
+        </label>
+
+        <label>Final Song / Grand Exit Song (If Applicable)
+          <input type="text" name="final_song" placeholder="Song title and artist">
+        </label>
+        <p class="form-hint">Planning a sparkler exit or just want to end the night with a favourite song? Pick your ideal final song.</p>
+
+        <label>Missed Something? Let Me Know Where Else You Would Like Music Throughout Your Day.
+          <textarea name="additional_notes" rows="4"></textarea>
+        </label>
+
+        <button type="submit" class="btn btn-solid">Send My Song Selections <span class="arrow">&rarr;</span></button>
+        <p class="form-note" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer-top">
+      <a href="/" class="footer-logo">
+        <img src="images/logo/cainan-secondary-red.svg" alt="CAINAN">
+      </a>
+      <div class="footer-social">
+        <a class="social-pill" href="https://www.instagram.com/musicbycainan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@musicbycainan &middot; Live &amp; Functions</span>
+        </a>
+        <a class="social-pill" href="https://www.instagram.com/cainanofficial" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>@cainanofficial &middot; Original Music</span>
+        </a>
+        <a class="social-icon" href="#" target="_blank" rel="noopener" aria-label="Facebook (page coming soon)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 8.5h2.5V5.3C17 5.2 15.9 5 14.6 5c-2.7 0-4.6 1.7-4.6 4.7v2.3H7.3v3.3H10V23h3.4v-7.7h2.8l.4-3.3h-3.2V10c0-.9.3-1.5 1.6-1.5z"/></svg>
+        </a>
+        <a class="social-icon" href="https://open.spotify.com/artist/2gw14R121ZheLA8KrVCrE0" target="_blank" rel="noopener" aria-label="Spotify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M6.8 10c3-.9 7.4-.5 10 1.2"/><path d="M7.4 13.2c2.5-.7 6-.5 8.4 1"/><path d="M8 16.2c2-.5 4.7-.4 6.6.7"/></svg>
+        </a>
+        <a class="social-icon" href="https://www.youtube.com/@cainanofficial" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M10 9.5l5.2 2.5-5.2 2.5z" fill="var(--color-near-black)"/></svg>
+        </a>
+        <a class="social-icon" href="https://music.apple.com/us/artist/cainan/1695840294" target="_blank" rel="noopener" aria-label="Apple Music">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm3.6 6.1v5.9a2 2 0 1 1-1.1-1.8V9.6l-4 .9v4.6a2 2 0 1 1-1.1-1.8V8.7a.6.6 0 0 1 .46-.58l5.2-1.17a.6.6 0 0 1 .74.58z"/></svg>
+        </a>
+        <a class="social-icon" href="https://www.tiktok.com/@cainanofficial" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <hr class="dotted-rule on-dark">
+
+    <div class="footer-grid footer-grid-2">
+      <div>
+        <h3>Cainan Music</h3>
+        <p>Gold Coast, QLD. Servicing the Gold Coast, Brisbane, Toowoomba and the Sunshine Coast.</p>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/weddings">Weddings</a></li>
+          <li><a href="/events">Events</a></li>
+          <li><a href="/original-music">Original Music</a></li>
+          <li><a href="/song-list">Song List</a></li>
+          <li><a href="/gigs">Gigs</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>info@cainanmusic.com.au</span>
+      <span>&copy; <span id="year"></span> Cainan Music. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var navToggle = document.querySelector('.nav-toggle');
+  var mobileNav = document.getElementById('mobileNav');
+  var navToggleLabel = navToggle ? navToggle.querySelector('.nav-toggle-label') : null;
+  if (navToggle && mobileNav) {
+    document.body.appendChild(mobileNav);
+    function setNavOpen(isOpen) {
+      mobileNav.classList.toggle('open', isOpen);
+      navToggle.classList.toggle('is-open', isOpen);
+      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      document.body.classList.toggle('nav-open', isOpen);
+      if (navToggleLabel) navToggleLabel.textContent = isOpen ? 'Close' : 'Menu';
+    }
+    navToggle.addEventListener('click', function () {
+      setNavOpen(!mobileNav.classList.contains('open'));
+    });
+    mobileNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        setNavOpen(false);
+      });
+    });
+  }
+
+  var songSelectionForm = document.getElementById('songSelectionForm');
+  if (songSelectionForm) {
+    songSelectionForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var note = songSelectionForm.querySelector('.form-note');
+      var button = songSelectionForm.querySelector('button[type="submit"]');
+      note.textContent = 'Sending...';
+      button.disabled = true;
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(songSelectionForm)
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          button.disabled = false;
+          if (data.success) {
+            note.textContent = "Thanks! I've got your song selections and I'll be in touch if I have any questions.";
+            songSelectionForm.reset();
+          } else {
+            note.textContent = "Something went wrong sending that. Please try emailing info@cainanmusic.com.au instead.";
+          }
+        })
+        .catch(function () {
+          button.disabled = false;
+          note.textContent = "Something went wrong sending that. Please try emailing info@cainanmusic.com.au instead.";
+        });
+    });
+  }
+</script>
+
+</body>
+</html>

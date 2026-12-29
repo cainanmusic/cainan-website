@@ -2364,3 +2364,15 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 800px) {
   .music-cta-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Song Selection (private client form page) ---------- */
+.form-page-hero { padding: 120px 0 50px; text-align: center; }
+.form-page-hero .accent { display: block; margin-bottom: 14px; }
+.form-page-hero .intro-copy {
+  color: var(--color-grey-600);
+  max-width: 640px;
+  margin: 16px auto 0;
+  font-size: 1.05rem;
+}
+.song-select-section { padding: 0 0 100px; }
+.song-select-section .enquiry-form { max-width: 680px; margin: 0 auto; }
