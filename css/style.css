@@ -2376,3 +2376,52 @@ body.nav-open { overflow: hidden; }
 }
 .song-select-section { padding: 0 0 100px; }
 .song-select-section .enquiry-form { max-width: 680px; margin: 0 auto; }
+
+/* ---------- "Book me" handwritten tag, mobile nav only ---------- */
+.nav-tag {
+  display: inline-block;
+  font-family: var(--font-accent);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1.3rem;
+  color: var(--color-red-bright);
+  margin-left: 8px;
+  transform: rotate(-6deg);
+}
+
+/* While the full-screen mobile menu is open, force the sticky header to
+   match the panel's own translucent/blurred near-black treatment, instead
+   of whatever page-specific header background that page sets (e.g. the
+   flat opaque black on the Song List / Gigs pages) - keeps the header bar
+   and the menu panel reading as one continuous surface, no visible seam. */
+body.nav-open .site-header {
+  background: rgba(11,11,12,0.92) !important;
+  backdrop-filter: blur(10px) !important;
+  border-bottom-color: transparent !important;
+}
+
+/* ---------- Song selection: Live/Spotify pill toggle (replaces <select>) ---------- */
+.mode-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.mode-pill {
+  padding: 10px 20px;
+  border: 1.5px solid var(--color-grey-300);
+  border-radius: 999px;
+  background: var(--color-white);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-grey-600);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.mode-pill:hover { border-color: var(--color-red); color: var(--color-red); }
+.mode-pill.active {
+  background: var(--color-red);
+  border-color: var(--color-red);
+  color: var(--color-white);
+}
+.mode-pill.active:hover { color: var(--color-white); }

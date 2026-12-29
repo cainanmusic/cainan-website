@@ -40,8 +40,8 @@
   </div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
     <a href="/">Home</a>
-    <a href="/weddings">Weddings</a>
-    <a href="/events">Events</a>
+    <a href="/weddings">Weddings<span class="nav-tag">book me</span></a>
+    <a href="/events">Events<span class="nav-tag">book me</span></a>
     <a href="/original-music">Original Music</a>
     <a href="/song-list">Song List</a>
     <a href="/gigs">Gigs</a>
@@ -96,10 +96,11 @@
           <input type="text" name="aisle_song" placeholder="Song title and artist">
         </label>
         <label>How would you like your aisle song played?
-          <select name="aisle_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="aisle_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="aisle_mode" value="Live (Played By Me)">
         </label>
 
         <label>Signing Of Registry
@@ -107,10 +108,11 @@
         </label>
         <p class="form-hint">Please enter your preferred signing song, plus one backup in case this runs longer.</p>
         <label>How would you like your signing song played?
-          <select name="signing_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="signing_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="signing_mode" value="Live (Played By Me)">
         </label>
 
         <label>Recessional Song
@@ -122,10 +124,11 @@
           <input type="text" name="champagne_song" placeholder="Song title and artist">
         </label>
         <label>How would you like this played?
-          <select name="champagne_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="champagne_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="champagne_mode" value="Live (Played By Me)">
         </label>
 
         <label>Entrance To Reception Song/s (If Applicable)
@@ -137,20 +140,22 @@
           <input type="text" name="cake_cutting_song" placeholder="Song title and artist">
         </label>
         <label>How would you like your cake cutting music played?
-          <select name="cake_cutting_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="cake_cutting_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="cake_cutting_mode" value="Live (Played By Me)">
         </label>
 
         <label>First Dance Song (If Applicable)
           <input type="text" name="first_dance_song" placeholder="Song title and artist">
         </label>
         <label>How would you like your first dance song played?
-          <select name="first_dance_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="first_dance_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="first_dance_mode" value="Live (Played By Me)">
         </label>
 
         <label>Other Dances Song (If Applicable)
@@ -158,10 +163,11 @@
         </label>
         <p class="form-hint">Father + Daughter / Mother + Son.</p>
         <label>How would you like this played?
-          <select name="other_dances_mode">
-            <option value="Live (Played By Me)">Live (Played By Me)</option>
-            <option value="Spotify">Spotify</option>
-          </select>
+          <div class="mode-pills" data-field="other_dances_mode">
+            <button type="button" class="mode-pill active" data-value="Live (Played By Me)">Live (Played By Me)</button>
+            <button type="button" class="mode-pill" data-value="Spotify">Spotify</button>
+          </div>
+          <input type="hidden" name="other_dances_mode" value="Live (Played By Me)">
         </label>
 
         <label>Final Song / Grand Exit Song (If Applicable)
@@ -266,6 +272,20 @@
       });
     });
   }
+
+  document.querySelectorAll('.mode-pills').forEach(function (group) {
+    var field = group.getAttribute('data-field');
+    var hiddenInput = document.querySelector('input[type="hidden"][name="' + field + '"]');
+    group.querySelectorAll('.mode-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        group.querySelectorAll('.mode-pill').forEach(function (p) {
+          p.classList.remove('active');
+        });
+        pill.classList.add('active');
+        if (hiddenInput) hiddenInput.value = pill.getAttribute('data-value');
+      });
+    });
+  });
 
   var songSelectionForm = document.getElementById('songSelectionForm');
   if (songSelectionForm) {
