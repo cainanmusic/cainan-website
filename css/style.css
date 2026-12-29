@@ -2242,7 +2242,6 @@ body.nav-open { overflow: hidden; }
   cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   transition: transform 0.2s ease;
 }
-.single-mosaic-item--hindsight .single-tile { aspect-ratio: 4/3; }
 .single-tile:hover { transform: translateY(-4px); }
 .single-tile-tag {
   position: absolute;
