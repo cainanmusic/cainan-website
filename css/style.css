@@ -2010,12 +2010,19 @@ body.nav-open { overflow: hidden; }
 .music-section { padding: 90px 0; }
 .music-section + .music-section { padding-top: 0; }
 .music-section .accent { display: block; margin-bottom: 10px; }
-.accent-arrow {
-  display: block;
-  color: var(--color-red);
-  margin: 0 0 18px;
+.stream-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
 }
-.accent-arrow svg { width: 44px; height: 44px; }
+.stream-heading .accent { margin-bottom: 0; }
+.accent-arrow {
+  color: var(--color-red);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.accent-arrow svg { width: 72px; height: 72px; }
 .music-section h2 { color: var(--color-white); }
 .music-section .lede { color: var(--color-grey-on-dark); max-width: 640px; }
 
