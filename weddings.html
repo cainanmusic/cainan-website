@@ -652,6 +652,7 @@
     document.body.appendChild(mobileNav);
     function setNavOpen(isOpen) {
       mobileNav.classList.toggle('open', isOpen);
+      navToggle.classList.toggle('is-open', isOpen);
       navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       document.body.classList.toggle('nav-open', isOpen);
       if (navToggleLabel) navToggleLabel.textContent = isOpen ? 'Close' : 'Menu';
