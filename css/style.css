@@ -384,7 +384,9 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11,11,12,0.6) 0%, rgba(11,11,12,0.72) 55%, rgba(11,11,12,0.93) 100%);
+  /* Fades all the way to the exact same solid black .music-main starts with,
+     so the photo below it meets the next section with no visible seam. */
+  background: linear-gradient(180deg, rgba(11,11,12,0.6) 0%, rgba(11,11,12,0.78) 55%, var(--color-black) 100%);
 }
 .page-header .container { position: relative; z-index: 1; }
 .page-header .accent { margin-bottom: 10px; }
@@ -1875,8 +1877,12 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
    ===================================================================== */
 .music-main {
   position: relative;
+  /* The red glow's centre is anchored a fixed distance down (not a %, which
+     would drift on a long page), so it only blooms once we're well past the
+     seam with the page-header photo above - no hard line where photo meets
+     section, just a smooth fade from black into the glow. */
   background:
-    radial-gradient(ellipse 75% 45% at 50% 10%, rgba(163, 0, 0, 0.35), transparent 65%),
+    radial-gradient(ellipse 820px 440px at 50% 260px, rgba(163, 0, 0, 0.33) 0%, transparent 68%),
     linear-gradient(180deg,
       var(--color-black) 0%,
       var(--color-near-black) 30%,
@@ -1967,37 +1973,40 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   .stream-wrap { grid-template-columns: 1fr; }
 }
 
-/* ---------- Video / project grid, Outline-style ---------- */
-.video-grid {
+/* ---------- Photo gallery, masonry-style (original-music.html only -
+   deliberately namespaced so it never collides with the unrelated
+   sitewide .gallery-grid/.gallery-item used on events.html/weddings.html) ---------- */
+.music-gallery-grid {
   margin-top: 32px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  column-count: 3;
+  column-gap: 20px;
 }
-.video-card {
-  position: relative;
-  grid-column: span 1;
-  aspect-ratio: 4/3;
+.music-gallery-tile {
+  margin: 0 0 20px;
+  break-inside: avoid;
   border-radius: var(--radius);
   overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.music-gallery-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(0.15);
+}
+.music-gallery-tile--video {
+  position: relative;
+  aspect-ratio: 4/3;
   background: repeating-linear-gradient(45deg, #1c1c1e, #1c1c1e 10px, #242426 10px, #242426 20px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding: 18px;
-  border: 1px solid rgba(255,255,255,0.12);
-}
-.video-card.is-featured {
-  grid-column: span 3;
-  aspect-ratio: 16/7;
-}
-.video-card.has-photo {
-  background-size: cover;
-  background-position: center;
-  filter: grayscale(0.15);
 }
 .video-card-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   align-self: flex-start;
   background: rgba(0,0,0,0.55);
   border: 1px solid rgba(255,255,255,0.3);
@@ -2014,20 +2023,13 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   font-weight: 900;
   text-transform: uppercase;
   font-size: 1.1rem;
-  margin: 0 0 4px;
+  margin: 12px 0 0;
 }
-.video-card.is-featured .video-card-title { font-size: 1.6rem; }
-.video-card-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: var(--color-grey-on-dark);
-}
-.video-card-note svg { width: 14px; height: 14px; flex-shrink: 0; }
 @media (max-width: 900px) {
-  .video-grid { grid-template-columns: 1fr; }
-  .video-card, .video-card.is-featured { grid-column: span 1; aspect-ratio: 16/10; }
+  .music-gallery-grid { column-count: 2; }
+}
+@media (max-width: 560px) {
+  .music-gallery-grid { column-count: 1; }
 }
 
 /* ---------- Singles mosaic (scattered, Outline-style) ---------- */
