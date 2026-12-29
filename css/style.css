@@ -39,7 +39,7 @@
    visible scroll position down with it, which reads as an unwanted
    auto-scroll. Site-wide because every collapse/expand should behave the
    same way: stay exactly where you were, scroll manually from there. */
-html { scroll-behavior: smooth; overflow-anchor: none; }
+html { scroll-behavior: smooth; overflow-anchor: none; background: var(--color-black); }
 
 body {
   margin: 0;
@@ -974,7 +974,6 @@ body.nav-open { overflow: hidden; }
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: grayscale(1);
 }
 .event-split .accent { margin-bottom: 10px; }
 .event-split h2 { color: var(--color-white); }
@@ -2016,7 +2015,7 @@ body.nav-open { overflow: hidden; }
   color: var(--color-red);
   margin: 0 0 18px;
 }
-.accent-arrow svg { width: 24px; height: 24px; }
+.accent-arrow svg { width: 44px; height: 44px; }
 .music-section h2 { color: var(--color-white); }
 .music-section .lede { color: var(--color-grey-on-dark); max-width: 640px; }
 
@@ -2059,12 +2058,12 @@ body.nav-open { overflow: hidden; }
   margin: 36px 0 0;
   padding-left: 24px;
   border-left: 3px solid var(--color-red);
-  font-family: var(--font-heading);
-  font-style: italic;
-  font-weight: 900;
-  text-transform: uppercase;
-  font-size: clamp(1.1rem, 2.3vw, 1.45rem);
-  line-height: 1.35;
+  font-family: var(--font-accent);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  line-height: 1.3;
   color: var(--color-white);
   max-width: 760px;
 }
