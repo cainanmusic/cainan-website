@@ -390,9 +390,12 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   content: "";
   position: absolute;
   inset: 0;
-  /* Fades all the way to the exact same solid black .music-main starts with,
-     so the photo below it meets the next section with no visible seam. */
-  background: linear-gradient(180deg, rgba(11,11,12,0.6) 0%, rgba(11,11,12,0.78) 55%, var(--color-black) 100%);
+  /* Fades to #1E1E1E, not pure black - that's the photo's own measured
+     shadow tone (its dark areas sit around rgb(30,30,30), noticeably
+     lighter than --color-black), so .music-main below picks up in the
+     same grey the photo is already sitting in, instead of jumping darker
+     than the photo itself right at the seam. */
+  background: linear-gradient(180deg, rgba(30,30,30,0.55) 0%, rgba(30,30,30,0.8) 55%, #1E1E1E 100%);
 }
 .page-header .container { position: relative; z-index: 1; }
 .page-header .accent { margin-bottom: 10px; }
@@ -1907,15 +1910,17 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
    ===================================================================== */
 .music-main {
   position: relative;
-  /* The red glow's centre is anchored a fixed distance down (not a %, which
-     would drift on a long page), so it only blooms once we're well past the
-     seam with the page-header photo above - no hard line where photo meets
-     section, just a smooth fade from black into the glow. */
+  /* Starts at #1E1E1E - the photo's own measured shadow tone, picked up from
+     .page-header-bg::after above with no visible seam - then settles into
+     the site's near-black/black further down. The red glow's centre is
+     anchored a fixed distance down (not a %, which would drift on a long
+     page) and well past where the photo fade settles, with a wide, soft
+     edge so it blooms in gradually rather than reading as a hard patch. */
   background:
-    radial-gradient(ellipse 820px 440px at 50% 260px, rgba(163, 0, 0, 0.33) 0%, transparent 68%),
+    radial-gradient(ellipse 1100px 680px at 50% 480px, rgba(163, 0, 0, 0.3) 0%, transparent 75%),
     linear-gradient(180deg,
-      var(--color-black) 0%,
-      var(--color-near-black) 30%,
+      #1E1E1E 0%,
+      var(--color-near-black) 18%,
       var(--color-near-black) 70%,
       var(--color-black) 100%);
   color: var(--color-white);
@@ -2077,6 +2082,24 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
 }
 @media (max-width: 560px) {
   .music-gallery-grid { column-count: 1; }
+}
+
+/* The two longest accent labels on this page ("where i started and where
+   i'm headed", "find my music on all streaming platforms") wrap to two
+   lines once the handwritten font hits mobile widths - every other accent
+   label on the page is short enough to already fit on one line at the
+   normal size, so only these two get sized down, rather than shrinking the
+   handwriting everywhere. */
+@media (max-width: 560px) {
+  .accent-long { font-size: 1.05rem; }
+}
+
+/* The Spotify artist embed switches to its own compact "now playing" card
+   at true phone widths (no track list, just the top bar) - that needs far
+   less height than the fuller desktop/tablet layout, so without this the
+   180px box leaves a large empty gap below it. */
+@media (max-width: 480px) {
+  .stream-wrap iframe { height: 112px; }
 }
 
 /* "View More Photos" collapse: same pattern as the Weddings page reviews
