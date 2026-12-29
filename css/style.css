@@ -33,7 +33,13 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* overflow-anchor: none stops the browser's scroll anchoring from nudging
+   the page down to "follow" a box as it grows (e.g. the gallery/reviews
+   "view more" expand) - without it, expanding one of those pushes the
+   visible scroll position down with it, which reads as an unwanted
+   auto-scroll. Site-wide because every collapse/expand should behave the
+   same way: stay exactly where you were, scroll manually from there. */
+html { scroll-behavior: smooth; overflow-anchor: none; }
 
 body {
   margin: 0;
