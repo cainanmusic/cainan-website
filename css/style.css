@@ -1309,6 +1309,12 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   justify-content: flex-end;
   padding: 24px;
 }
+/* Same [hidden] specificity issue as .lightbox-figure img above - this
+   element's own display:flex otherwise beats the browser's default
+   [hidden]{display:none}, so toggling .hidden in JS had no visual effect:
+   this placeholder (built for the "Coming Soon" video tile) was rendering
+   behind/around every real photo in the lightbox the whole time. */
+.lightbox-placeholder[hidden] { display: none; }
 .lightbox-close,
 .lightbox-prev,
 .lightbox-next {
@@ -2020,13 +2026,29 @@ nav.main-nav a:hover { color: var(--color-red-bright); }
   filter: grayscale(0.15);
 }
 .music-gallery-tile--video {
+  /* No display:flex here on purpose - a flex container with an aspect-ratio
+     sitting inside a CSS multi-column grid (.music-gallery-grid) is a known
+     Safari rendering bug: Safari can misjudge this box's height in that
+     context and let it visually overlap/slide onto the tile above it. The
+     tag and title are positioned absolutely below instead, which keeps this
+     tile correctly contained no matter which browser is rendering the
+     column layout. */
   position: relative;
   aspect-ratio: 4/3;
   background: repeating-linear-gradient(45deg, #1c1c1e, #1c1c1e 10px, #242426 10px, #242426 20px);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   padding: 18px;
+}
+.music-gallery-tile--video .video-card-tag {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  margin-bottom: 0;
+}
+.music-gallery-tile--video .video-card-title {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
 }
 .video-card-tag {
   display: inline-flex;
