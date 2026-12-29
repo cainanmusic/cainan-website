@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cainanmusic.com.au/sitemap.xml
