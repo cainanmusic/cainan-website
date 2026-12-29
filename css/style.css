@@ -48,6 +48,24 @@ body {
   background: var(--color-white);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Site-wide custom cursor: a small hand-drawn guitar pick in place of
+     the system arrow. Individual elements further down that set their own
+     cursor (pointer on links/buttons, zoom-in on openable gallery photos,
+     default on disabled tiles) win over this on hover, since those convey
+     real state - the pointer ones are swapped to also use the pick; the
+     zoom-in/default ones are left as-is on purpose, those cues matter.
+     Desktop/laptop only - touchscreens have no cursor to replace. */
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, auto;
+}
+
+/* Browsers give links, buttons, selects and the FAQ <summary> their own
+   built-in cursor (pointer, or "default" for <button>) which otherwise
+   wins over the inherited rule above - so they need the pick set
+   directly too. Real text-entry fields (input[type=text/email/etc.],
+   textarea) are deliberately left alone: they keep their native text
+   (I-beam) cursor, which is a genuinely useful hint there. */
+a, button, select, summary {
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
 }
 
 h1, h2, h3, .heading {
@@ -337,7 +355,7 @@ body.nav-open { overflow: hidden; }
     color: var(--color-white);
     background: none;
     border: none;
-    cursor: pointer;
+    cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
     font-family: var(--font-body);
     font-size: 0.78rem;
     text-transform: uppercase;
@@ -1008,7 +1026,7 @@ body.nav-open { overflow: hidden; }
   padding: 32px 28px;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .package-card:hover,
@@ -1177,7 +1195,7 @@ body.nav-open { overflow: hidden; }
 }
 .faq-item summary {
   list-style: none;
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1315,7 +1333,7 @@ body.nav-open { overflow: hidden; }
   border: none;
   border-radius: 999px;
   background: rgba(11, 11, 12, 0.2);
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   transition: background 0.25s ease, width 0.25s ease;
 }
 .gallery-dots button.active {
@@ -1396,7 +1414,7 @@ body.nav-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   font-size: 1.2rem;
   transition: border-color 0.2s ease, color 0.2s ease;
 }
@@ -1815,7 +1833,7 @@ body.nav-open { overflow: hidden; }
   padding: 12px 10px;
   color: var(--color-white);
   font-family: inherit;
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .gig-pill.is-live:hover,
@@ -1935,7 +1953,7 @@ body.nav-open { overflow: hidden; }
   color: var(--color-white);
   font-size: 1.3rem;
   line-height: 1;
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
 }
 .gig-modal-date {
   font-size: 0.78rem;
@@ -2222,7 +2240,7 @@ body.nav-open { overflow: hidden; }
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255,255,255,0.12);
-  cursor: pointer;
+  cursor: url("../images/ui/guitar-pick-cursor.png") 20 8, pointer;
   transition: transform 0.2s ease;
 }
 .single-mosaic-item--hindsight .single-tile { aspect-ratio: 4/3; }
