@@ -1177,6 +1177,13 @@ body.nav-open { overflow: hidden; }
 
 /* ---------- FAQ accordion ---------- */
 .events-faq { padding: 0 0 100px; }
+@media (min-width: 801px) {
+  /* Keep "Questions? Here's A Start" on one line on desktop - the
+     default .section-intro max-width (640px) wraps it at the usual
+     clamp() heading size, so this section gets a bit more room. */
+  .events-faq .section-intro { max-width: 740px; }
+  .events-faq .section-intro h2 { white-space: nowrap; }
+}
 .event-enquiry { padding: 0 0 110px; }
 .event-enquiry .enquiry-form { max-width: 640px; margin: 0 auto; }
 .faq-list {
