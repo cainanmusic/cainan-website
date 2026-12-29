@@ -388,6 +388,14 @@ body.nav-open { overflow: hidden; }
   inset: 0;
   z-index: 0;
 }
+.hero-media-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
 .hero-media-bg::after {
   content: "";
   position: absolute;
@@ -2393,7 +2401,8 @@ body.nav-open { overflow: hidden; }
   text-transform: none;
   letter-spacing: normal;
   font-size: 1.3rem;
-  color: var(--color-red-bright);
+  color: #D81E1E;
+  text-shadow: 0 0 6px rgba(216, 30, 30, 0.9), 0 0 16px rgba(216, 30, 30, 0.6);
   margin-left: 8px;
   transform: rotate(-6deg);
 }
